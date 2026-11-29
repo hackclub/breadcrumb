@@ -276,7 +276,7 @@ export function ScreenshotLibrary() {
                       <div className="flex items-center justify-between gap-2 px-2.5 py-2 text-xs text-secondary">
                         <span>{time(shot.date)}</span>
                         {shares?.some((share) => share.captureId === shot.id) && (
-                          <span className="text-crumb">Shared</span>
+                          <span className="text-crumb-strong">Shared</span>
                         )}
                       </div>
                       <label className="absolute top-2 left-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-bg/80">

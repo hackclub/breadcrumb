@@ -28,12 +28,25 @@ export function SiteHeader({
   const path = usePathname();
   useEffect(() => setTheme(readTheme()), []);
   const links = signedIn ? accountLinks : publicLinks;
+  // The signed-in nav needs about 850px beside the logo and actions, so it takes its own row
+  // sooner. Full class names keep them visible to Tailwind.
+  const wrap = signedIn
+    ? {
+        header: "max-[920px]:flex-wrap max-[920px]:gap-y-3.5",
+        nav: "max-[920px]:order-3 max-[920px]:mr-0 max-[920px]:basis-full max-[920px]:gap-4",
+      }
+    : {
+        header: "max-[600px]:flex-wrap max-[600px]:gap-y-3.5",
+        nav: "max-[600px]:order-3 max-[600px]:mr-0 max-[600px]:basis-full max-[600px]:gap-4",
+      };
   const current = (href: string) =>
     href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
   return (
-    <header className="flex items-center justify-between border-b border-line py-[23px] text-[12px] text-muted max-[600px]:flex-wrap max-[600px]:gap-y-3.5">
+    <header
+      className={`flex items-center justify-between border-b border-line py-[23px] text-[12px] text-muted ${wrap.header}`}
+    >
       <a
-        className="mr-auto inline-flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.01em] text-ink max-[400px]:gap-[7px] max-[400px]:text-[15px]"
+        className="mr-auto inline-flex shrink-0 items-center gap-2.5 text-[18px] font-bold tracking-[-0.01em] text-ink max-[400px]:gap-[7px] max-[400px]:text-[15px]"
         href="/"
         aria-label="Breadcrumb home"
       >
@@ -42,7 +55,7 @@ export function SiteHeader({
       </a>
       {nav && (
         <nav
-          className="mr-[22px] flex items-center gap-[18px] max-[600px]:order-3 max-[600px]:mr-0 max-[600px]:basis-full max-[600px]:gap-4 max-[600px]:overflow-x-auto max-[600px]:[scrollbar-width:none]"
+          className={`mr-[22px] -my-1 flex min-w-0 items-center gap-[18px] overflow-x-auto py-1 [scrollbar-width:none] ${wrap.nav}`}
           aria-label="Main"
         >
           {links.map((link) => (

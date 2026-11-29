@@ -94,7 +94,7 @@ function TimeRange({
     >
       <button
         ref={trigger}
-        className={`flex w-[136px] items-center justify-between gap-3.5 rounded-full border border-frame bg-transparent px-3.5 py-2 text-[12px] text-ink max-[620px]:w-[110px] max-[620px]:p-1.5 max-[620px]:text-[11px] ${focusRing}`}
+        className={`flex w-[136px] items-center justify-between gap-3.5 rounded-full border border-frame bg-transparent px-3.5 py-2 text-[12px] text-ink hover:bg-transparent max-[620px]:w-[110px] max-[620px]:p-1.5 max-[620px]:text-[11px] ${focusRing}`}
         aria-label="Time range"
         aria-haspopup="menu"
         aria-expanded={open}
