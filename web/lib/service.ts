@@ -9,7 +9,7 @@ import { recordSynced, syncedSummary, syncSample } from "./sync";
 import { Timing } from "./timing";
 import { platformDB } from "./platform-db";
 import { canonical } from "./canonical";
-import { indexScreenshot } from "./screenshots";
+import { indexScreenshot, keptScreenshots } from "./screenshots";
 import { registerDevice } from "./devices";
 import type { Pool } from "pg";
 import { createAuthAccess, type AuthAccess, type Identity } from "./auth";
@@ -343,6 +343,21 @@ export class Service {
       if (path === "/v1/ingest" && method === "POST") {
         const account = await this.account(req, "upload");
         return await this.ingest(await json(req), account);
+      }
+      if (path === "/v1/screenshots/status" && method === "POST") {
+        const account = await this.account(req, "upload");
+        const input = z
+          .object({
+            captures: z
+              .array(z.object({ id: z.uuid(), date: z.number().finite() }).strict())
+              .max(100),
+          })
+          .strict()
+          .safeParse(await smallJSON(req, 64 * 1024));
+        if (!input.success) fail(400, "Invalid screenshot status request");
+        return Response.json({
+          kept: await keptScreenshots(this.store, account.id, input.data!.captures),
+        });
       }
       if (path === "/v1/uploads/start" && method === "POST") {
         const account = await this.account(req, "upload");

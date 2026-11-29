@@ -43,7 +43,15 @@ function fixture() {
         body: JSON.stringify(body),
       }),
     );
-  return { store, queries, screenshots: new Screenshots(store, pool), ingest };
+  const status = (captures: unknown) =>
+    service.dispatch(
+      new Request(root + "/v1/screenshots/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ captures }),
+      }),
+    );
+  return { store, queries, screenshots: new Screenshots(store, pool), ingest, status };
 }
 
 test("uploaded and attached screenshots are listed newest first", async () => {
@@ -117,4 +125,28 @@ test("deleting keeps the capture and removes pixels once no capture uses them", 
   // The capture can still take a screenshot again from a later clip upload.
   assert.equal((await ingest(capture(2, 200, image))).status, 200);
   assert.equal((await screenshots.list(identity.id)).entries.length, 1);
+});
+
+test("the desktop app can tell which clip screenshots were deleted on the web", async () => {
+  const { store, screenshots, ingest, status } = fixture();
+  await ingest(capture(1, 100, image));
+  await ingest(capture(2, 200, image));
+  await ingest(capture(3, 300, null));
+  const asked = [1, 2, 3].map((n) => ({ id: id(n), date: n * 100 }));
+  const kept = async () => (await (await status(asked)).json()).kept.sort();
+  assert.deepEqual(await kept(), [id(1), id(2)]);
+  await screenshots.remove("owner", identity.id, [id(1)]);
+  assert.deepEqual(await kept(), [id(2)]);
+  // Screenshots synced before the index are still found until the scan finishes.
+  await store.remove((await store.list(`screenshot-index/${identity.id}/`)).keys[0]);
+  assert.deepEqual(await kept(), [id(2)]);
+  await screenshots.remove("owner", identity.id, [id(2)]);
+  assert.deepEqual(await kept(), []);
+  // Once the scan is done, the index alone answers.
+  await ingest(capture(2, 200, image));
+  await screenshots.reindex(identity.id);
+  await store.remove((await store.list(`screenshot-index/${identity.id}/`)).keys[0]);
+  assert.deepEqual(await kept(), []);
+  assert.equal((await status([{ id: "../x", date: 1 }])).status, 400);
+  assert.equal((await status(Array.from({ length: 101 }, () => asked[0]))).status, 400);
 });
