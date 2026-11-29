@@ -8,6 +8,7 @@ const accountLinks = [
   { href: "/", label: "Dashboard" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/agents", label: "Coding agents" },
+  { href: "/screenshots", label: "Screenshots" },
   { href: "/connections", label: "Connections" },
   { href: "/profile", label: "Profile" },
 ];

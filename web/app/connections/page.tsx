@@ -15,10 +15,8 @@ export default async function ConnectionsPage() {
     <main className="portal connections-page">
       <SiteHeader signedIn={signedIn} />
       <div className="connections-heading">
-        <h1>Connections & sharing</h1>
-        <p className="muted">
-          Control which apps can query your data, and which screenshots you share.
-        </p>
+        <h1>Connections</h1>
+        <p className="muted">Control which devices and apps can reach your data.</p>
         <a href="/docs">API and MCP setup ↗</a>
       </div>
       {signedIn ? (
@@ -27,8 +25,7 @@ export default async function ConnectionsPage() {
         <section className="connections-panel connections-signed-out">
           <h2>Sign in to manage connections</h2>
           <p>
-            See which apps and agents can read your Breadcrumb data, disconnect them, and share
-            individual screenshots with expiring links.
+            See which devices, apps and agents can reach your Breadcrumb data, and disconnect them.
           </p>
           <a className="button-link" href="/?next=/connections">
             Sign in

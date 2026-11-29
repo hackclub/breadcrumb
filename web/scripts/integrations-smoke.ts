@@ -103,6 +103,13 @@ try {
       }),
       store,
     );
+  // Screenshots synced before the index existed are found by a one-time scan.
+  assert.equal(
+    (await call("screenshots/index", "POST", {}, 0, "https://other.example")).status,
+    403,
+  );
+  assert.equal((await (await call("screenshots")).json()).complete, false);
+  assert.equal((await (await call("screenshots/index", "POST", {})).json()).done, true);
   const listed = await call("screenshots");
   assert.equal(listed.status, 200);
   assert.equal((await listed.json()).entries[0].id, captureId);
@@ -136,6 +143,31 @@ try {
     [expired.id],
   );
   await assert.rejects(images.resolve(expired.url.split("/s/")[1]));
+  // Deleting a screenshot keeps the capture, removes the pixels and ends its share links.
+  const before = await (await call("shares", "POST", { captureId })).json();
+  assert.equal(
+    (await call("screenshots/delete", "POST", { ids: [captureId] }, 0, "https://other.example"))
+      .status,
+    403,
+  );
+  assert.deepEqual(
+    await (await call("screenshots/delete", "POST", { ids: [captureId] }, 1)).json(),
+    {
+      deleted: 0,
+    },
+  );
+  assert.deepEqual(await (await call("screenshots/delete", "POST", { ids: [captureId] })).json(), {
+    deleted: 1,
+  });
+  assert.equal((await call(`screenshots/${captureId}/image`)).status, 404);
+  await assert.rejects(images.resolve(before.url.split("/s/")[1]));
+  assert.equal(await store.get(`images/${participant}/${ref}.jpg`), null);
+  assert.ok(await store.get(`captures/${participant}/${captureId}.json`));
+  assert.deepEqual((await (await call("screenshots")).json()).entries, []);
+  assert.deepEqual(await (await call("screenshots/delete", "POST", { all: true })).json(), {
+    deleted: 0,
+    more: false,
+  });
   const requestAuth = (path: string, body?: unknown, headers: Record<string, string> = {}) =>
     auth.handler(
       new Request(root + "/api/auth" + path, {
