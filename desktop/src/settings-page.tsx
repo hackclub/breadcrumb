@@ -397,8 +397,8 @@ function PrivacySection({
                 if (
                   !(await confirmAction(
                     caps.windowContext
-                      ? "Choose the displays Breadcrumb may record. Native app exclusions apply. Your desktop may remember this permission across restarts. Connected accounts sync captured screenshots."
-                      : "Record all visible content in the source you choose? Without native desktop integration, app exclusions, including password managers, cannot be applied. Your desktop may remember this permission across restarts. Connected accounts sync captured screenshots.",
+                      ? "Choose the displays Breadcrumb may record. Native app exclusions apply. Your desktop may remember this permission across restarts. Screenshots stay on this computer unless you upload a saved clip."
+                      : "Record all visible content in the source you choose? Without native desktop integration, app exclusions, including password managers, cannot be applied. Your desktop may remember this permission across restarts. Screenshots stay on this computer unless you upload a saved clip.",
                   ))
                 )
                   return;

@@ -29,7 +29,7 @@ _Screenshots use the maintainer’s real capture history. Time is estimated from
 
 Recording needs no account. History is stored as plain JSON and JPEG files on your computer. Breadcrumb records no audio or keystrokes. Screenshots and visible window context can contain private information; review your exclusions and capture settings.
 
-To sync, open **Settings → Account**, enter your portal URL, and sign in through your browser. Approving the connection uploads all existing and future captures, including screenshots and captured text/tree context. Signing out stops uploads. Deleting local history does not delete captures already synced.
+To sync, open **Settings → Account**, enter your portal URL, and sign in through your browser. Approving the connection uploads all existing and future captures: apps, times, window titles and on-screen text. Screenshots stay on your computer unless you save a clip and choose to upload it. Signing out stops uploads. Deleting local history does not delete captures already synced.
 
 You can run your own portal. Authentication uses Better Auth and PostgreSQL; capture storage uses private S3-compatible R2. No Hack Club account is required. See [desktop behavior and privacy](docs/desktop.md) and [hosting setup](web/README.md).
 

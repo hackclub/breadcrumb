@@ -90,44 +90,69 @@ func TestSyncResumesImmutableQueueAfterFailureAndRetention(t *testing.T) {
 	}
 }
 
-func TestSharedScreenshotQueueRetainsPixelsAndOnlyUploadsThemOnce(t *testing.T) {
-	images, full, references := map[string]bool{}, 0, 0
+func TestSyncLeavesScreenshotsOutUntilAClipIsUploaded(t *testing.T) {
+	images, full, references, plain := map[string]bool{}, 0, 0, 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
 		var capture queuedCapture
-		if err := json.NewDecoder(r.Body).Decode(&capture); err != nil {
+		if err := json.Unmarshal(data, &capture); err != nil {
 			t.Error(err)
 			w.WriteHeader(400)
 			return
 		}
-		if len(capture.Payload.JPEG) == 0 {
+		switch {
+		case len(capture.Payload.JPEG) > 0:
+			if string(capture.Payload.JPEG) != string([]byte{1, 2, 3}) {
+				t.Error("lost screenshot pixels")
+			}
+			full++
+			images[capture.Payload.JPEGRef] = true
+		case capture.Payload.JPEGRef != "":
 			if !images[capture.Payload.JPEGRef] {
 				http.Error(w, "Screenshot reference unavailable", 409)
 				return
 			}
 			references++
-		} else {
-			if string(capture.Payload.JPEG) != string([]byte{1, 2, 3}) {
-				t.Error("lost queued pixels")
+		default:
+			// The server requires a tree array, even an empty one.
+			if !strings.Contains(string(data), `"tree":[]`) {
+				t.Errorf("capture without a screenshot needs an empty tree: %s", data)
 			}
-			full++
-			images[capture.Payload.JPEGRef] = true
+			plain++
 		}
 		io.WriteString(w, `{"ok":true}`)
 	}))
 	defer server.Close()
 	e := syncFixture(t, server.URL)
-	if err := e.loadSync(e.credentials); err != nil {
+	e.syncOnce()
+	e.syncOnce()
+	if plain != 2 || full != 0 || references != 0 || len(e.syncSent) != 2 {
+		t.Fatalf("sync sent screenshots by default: plain=%d full=%d references=%d sent=%d error=%s", plain, full, references, len(e.syncSent), e.syncError)
+	}
+	id, err := e.lib.Save(uuid(), "Synthetic clip", 0, library.Timestamp(time.Now().Add(time.Minute)))
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := e.lib.DeleteSince(0); err != nil {
+	clip, err := e.lib.MarkClipUpload(id)
+	if err != nil {
 		t.Fatal(err)
 	}
-	restarted := &engine{lib: e.lib, credentials: e.credentials}
-	restarted.syncOnce()
-	restarted.syncOnce()
-	if full != 1 || references != 1 || len(restarted.syncSent) != 2 {
-		t.Fatalf("full=%d references=%d sent=%d error=%s", full, references, len(restarted.syncSent), restarted.syncError)
+	if err = e.queueClipScreenshots(clip); err != nil {
+		t.Fatal(err)
 	}
+	if e.syncState()["screenshotsPending"] != 2 {
+		t.Fatalf("clip screenshots were not queued: %v", e.syncState())
+	}
+	e.syncOnce()
+	e.syncOnce()
+	if full != 1 || references != 1 || plain != 2 || len(e.syncScreenshots) != 0 {
+		t.Fatalf("clip upload: plain=%d full=%d references=%d left=%d error=%s", plain, full, references, len(e.syncScreenshots), e.syncError)
+	}
+	files, _ := os.ReadDir(filepath.Join(e.syncProfile, "screenshots"))
+	if len(files) != 0 {
+		t.Fatal("finished screenshot jobs remain")
+	}
+	restarted := e
 	// Estimates use measured completions and disappear while sync is failing.
 	now := time.Now()
 	restarted.syncPending = map[string]bool{"a": true, "b": true}

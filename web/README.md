@@ -24,7 +24,7 @@ For Vercel, set the project root to `web`, install with `bun install --frozen-lo
 
 ## Desktop connection
 
-In desktop Settings → Account, enter the portal URL and click Sign in. The app registers a public native OAuth client with Better Auth, opens its authorization page in the browser, and uses PKCE with an ephemeral IPv4 loopback callback. The approval page explicitly authorizes syncing **all existing and future captures**, including screenshots, text, window context, and accessibility trees. No client secret is embedded in the app.
+In desktop Settings → Account, enter the portal URL and click Sign in. The app registers a public native OAuth client with Better Auth, opens its authorization page in the browser, and uses PKCE with an ephemeral IPv4 loopback callback. The approval page explicitly authorizes syncing **all existing and future captures**, including text, window context and accessibility trees. Screenshots are not part of normal sync: the desktop uploads them only for saved clips the person chooses to upload, and the server attaches each one to its already-synced capture. No client secret is embedded in the app.
 
 After approval, the app reopens and syncs in the background without blocking capture. Access tokens last five minutes and are refreshed with Better Auth's rotating refresh tokens. Credentials are stored in a private per-user connection file. Signing out in the app cancels uploads and revokes the refresh token while local recording continues.
 

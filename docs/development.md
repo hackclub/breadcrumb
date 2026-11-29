@@ -32,7 +32,7 @@ Bun manages all JavaScript dependencies. Oxlint checks JavaScript/TypeScript and
 
 Editable if-statements in `agents/rules.py` classify and flag captures. `agents/breadcrumb.py` lists metadata, exports selected payloads, groups sessions, and explicitly contributes captures. See [hosted API setup](../web/README.md).
 
-Recording works offline. Optional sign-in in Settings → Account opens your chosen portal in the browser. Approving the Better Auth OAuth connection starts syncing all existing and future captures, including screenshots, visible text, labels, window context, and accessibility trees. Sync resumes after restarts and connectivity loss; signing out stops uploads while local recording continues. Deleting local history does not delete captures already synced to the corpus.
+Recording works offline. Optional sign-in in Settings → Account opens your chosen portal in the browser. Approving the Better Auth OAuth connection starts syncing all existing and future captures: visible text, labels, window context and accessibility trees. Screenshots are left out; they upload only for saved clips the person chooses to upload, after those captures sync. Sync resumes after restarts and connectivity loss; signing out stops uploads while local recording continues. Deleting local history does not delete captures already synced to the corpus.
 
 The monorepo contains `desktop/` (Tauri/React), `engine/` (local Go process), `native/capture/` (Windows/Linux adapter), `Sources/BreadcrumbCapture*` (macOS adapter), `web/` (Next.js), and `agents/` (Python integrations).
 

@@ -49,7 +49,9 @@ function App() {
     [filterName, setFilterName] = useState(""),
     [name, setName] = useState(""),
     [rangeStart, setRangeStart] = useState(""),
-    [rangeEnd, setRangeEnd] = useState("");
+    [rangeEnd, setRangeEnd] = useState(""),
+    [uploadClip, setUploadClip] = useState(false);
+  const canUpload = Boolean(state?.connected && state.sync?.enabled);
   function overview() {
     setCompact(true);
     setSelected("");
@@ -539,6 +541,21 @@ function App() {
                         />
                       </label>
                     </div>
+                    {canUpload && (
+                      <label className="check">
+                        <input
+                          type="checkbox"
+                          checked={uploadClip}
+                          onChange={(e) => setUploadClip(e.target.checked)}
+                        />
+                        Also upload this clip’s screenshots to my account
+                      </label>
+                    )}
+                    <p className="muted">
+                      {canUpload && uploadClip
+                        ? "Only the screenshots in this time range upload. Everything else stays on this computer."
+                        : "Screenshots stay on this computer. Export the clip as a ZIP from Saved."}
+                    </p>
                     <button
                       disabled={busy || !name || !rangeStart || !rangeEnd}
                       onClick={() =>
@@ -548,8 +565,11 @@ function App() {
                               name,
                               start: timestamp(new Date(rangeStart)),
                               end: timestamp(new Date(rangeEnd)),
+                              uploadScreenshots: canUpload && uploadClip,
                             }),
-                          "Clip saved.",
+                          canUpload && uploadClip
+                            ? "Clip saved. Its screenshots will upload after its captures sync."
+                            : "Clip saved on this computer.",
                         )
                       }
                     >
@@ -695,7 +715,7 @@ function App() {
             <section className="page">
               <PageTitle
                 title="Saved clips"
-                text="Pinned captures stay protected from rolling retention."
+                text="Pinned captures stay protected from rolling retention. Screenshots only leave this computer if you upload a clip."
               />
               {state.clips.map((clip) => (
                 <article className="card clip" key={clip.id}>
@@ -703,6 +723,8 @@ function App() {
                     <h3>{clip.name}</h3>
                     <p>
                       {date(clip.created).toLocaleDateString()} · {clip.frameIDs.length} captures
+                      {" · "}
+                      {clip.uploadScreenshots ? "Screenshots uploaded" : "On this computer only"}
                     </p>
                   </div>
                   <div className="actions">
@@ -727,6 +749,24 @@ function App() {
                     >
                       Export ZIP
                     </button>
+                    {canUpload && !clip.uploadScreenshots && (
+                      <button
+                        className="outline"
+                        onClick={async () => {
+                          if (
+                            await confirmAction(
+                              `Upload the ${clip.frameIDs.length} screenshots in “${clip.name}” to your account? Screenshots from other times stay on this computer.`,
+                            )
+                          )
+                            void action(
+                              () => engine("uploadClip", { id: clip.id }),
+                              "Screenshots will upload after this clip’s captures sync.",
+                            );
+                        }}
+                      >
+                        Upload screenshots
+                      </button>
+                    )}
                     <button
                       className="quiet danger"
                       onClick={async () => {

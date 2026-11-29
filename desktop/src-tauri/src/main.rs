@@ -83,6 +83,7 @@ async fn engine(
         "payload",
         "save",
         "deleteClip",
+        "uploadClip",
         "deleteRecent",
         "correct",
         "export",

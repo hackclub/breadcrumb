@@ -14,7 +14,7 @@ export const permissionLabels: Record<string, string> = {
   "apps:read": "Read app names and time spent in each app",
   "projects:read": "Read project names and estimated project time",
   "captures:sync":
-    "Upload all existing and future captures, including screenshots and accessibility trees",
+    "Upload all existing and future captures: apps, times, window titles and on-screen text. Screenshots upload only from clips you choose",
   email: "Read your email address",
   offline_access: "Keep access until you disconnect this app",
 };

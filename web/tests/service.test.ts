@@ -103,6 +103,53 @@ test("ingest preserves context, scopes contributor, and handles retries/conflict
     409,
   );
 });
+test("captures sync without screenshots and a clip can attach one later", async () => {
+  const { service, store, token } = await fixture();
+  const plain = {
+    ...upload,
+    record: { ...upload.record, id: "32345678-1234-4234-8234-123456789abc" },
+    payload: { jpeg: null, tree: [] },
+  };
+  assert.equal((await service.dispatch(req("/v1/ingest", plain, token))).status, 201);
+  assert.equal((await store.list("images/")).keys.length, 0);
+  const key = `captures/${sha("friend@example.com")}/${plain.record.id}.json`;
+  const read = async () => JSON.parse(Buffer.from((await store.get(key))!).toString());
+  const first = await read();
+  // A clip upload sends the screenshot later, even if a label changed locally since.
+  const clip = {
+    ...plain,
+    record: { ...plain.record, classification: "Reading" },
+    payload: { jpeg: upload.payload.jpeg, tree: [] },
+  };
+  assert.equal((await service.dispatch(req("/v1/ingest", clip, token))).status, 200);
+  const attached = await read();
+  assert.equal(attached.upload.payload.jpegRef, sha(Buffer.from(upload.payload.jpeg, "base64")));
+  assert.equal(attached.upload.record.classification, undefined);
+  assert.equal(attached.receivedAt, first.receivedAt);
+  assert.equal((await store.list("images/")).keys.length, 1);
+  // Retries of either upload stay idempotent.
+  assert.equal((await service.dispatch(req("/v1/ingest", plain, token))).status, 200);
+  assert.equal(
+    (
+      await service.dispatch(
+        req(
+          "/v1/ingest",
+          { ...plain, payload: { jpegRef: attached.upload.payload.jpegRef, tree: [] } },
+          token,
+        ),
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await service.dispatch(
+        req("/v1/ingest", { ...plain, record: { ...plain.record, windowTitle: "changed" } }, token),
+      )
+    ).status,
+    409,
+  );
+});
 test("cross-origin account writes and invalid capture payloads are rejected", async () => {
   const { service, token, session } = await fixture();
   assert.equal(

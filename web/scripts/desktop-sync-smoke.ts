@@ -26,6 +26,7 @@ const service = new Service(
   createAuthAccess(() => auth, env),
 );
 const dates = [180, 120, 60].map((seconds) => Date.now() / 1000 - 978307200 - seconds);
+const clipID = randomUUID();
 const observations = dates.map((date) => ({
   id: randomUUID(),
   date,
@@ -36,7 +37,15 @@ const observations = dates.map((date) => ({
 }));
 await writeFile(
   join(directory, "library.json"),
-  JSON.stringify({ version: 1, observations, clips: [], markers: [] }),
+  JSON.stringify({
+    version: 1,
+    observations,
+    // A saved clip around the large capture; its screenshot uploads only on request.
+    clips: [
+      { id: clipID, name: "Synthetic clip", created: dates[0], frameIDs: [observations[0].id] },
+    ],
+    markers: [],
+  }),
 );
 for (const [index, row] of observations.entries())
   await writeFile(
@@ -126,6 +135,8 @@ const server = Bun.serve({
           return Response.json(await command("beginSignIn", { server: env.PUBLIC_URL }));
         if (url.pathname === "/__test/state") return Response.json(await command("state"));
         if (url.pathname === "/__test/toggle") return Response.json(await command("toggle"));
+        if (url.pathname === "/__test/upload-clip")
+          return Response.json(await command("uploadClip", { id: clipID }));
         if (url.pathname === "/__test/disconnect")
           return Response.json(await command("disconnect"));
         if (url.pathname === "/__test/expire") {
@@ -152,6 +163,7 @@ const server = Bun.serve({
               key.startsWith(`captures/${sha(email)}/`),
             ).length,
             chunks: [...store.data.keys()].filter((key) => key.startsWith("incoming/")).length,
+            images: [...store.data.keys()].filter((key) => key.startsWith("images/")).length,
           });
       } catch {
         return new Response("Synthetic harness command failed", {
