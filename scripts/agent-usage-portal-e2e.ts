@@ -57,12 +57,18 @@ try {
       await Bun.sleep(900);
       const url = new URL(route.request().url()),
         range = Number(url.searchParams.get("range")),
+        // The browser runs in New York. Use midday there on each calendar day, so daylight
+        // saving changes and the test machine's own time zone never merge or skip a day.
+        [year, month, day] = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" })
+          .format(new Date())
+          .split("-")
+          .map(Number),
         hours = Array.from({ length: range }, (_, d) =>
           ["claude", "codex"].map((provider, i) => ({
             provider,
             model: i ? "gpt-5.4" : "claude-sonnet-4-6",
             project: "Example",
-            hour: new Date(Date.now() - d * 86400000).toISOString(),
+            hour: new Date(Date.UTC(year, month - 1, day - d, 17)).toISOString(),
             input: 10000,
             cacheRead: 20000,
             cacheWrite: 1000,
