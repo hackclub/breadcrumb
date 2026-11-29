@@ -68,14 +68,11 @@ try {
   const privateProfile = await repo.get(winner);
   assert.equal(privateProfile!.visibility, "private");
   assert.equal(await repo.find(name), null);
-  assert.equal(publicProfile(privateProfile, appSeed), null);
+  assert.equal(publicProfile(privateProfile), null);
   await repo.save(winner, { visibility: "public", shareApps: true, apps: [appSeed[0].id] });
-  assert.deepEqual(
-    publicProfile(await repo.find(name), appSeed)!.apps!.map((app) => app.id),
-    [appSeed[0].id],
-  );
+  assert.equal("apps" in publicProfile(await repo.find(name))!, false);
   await repo.save(winner, { shareApps: false });
-  assert.equal("apps" in publicProfile(await repo.find(name), appSeed)!, false);
+  assert.equal("apps" in publicProfile(await repo.find(name))!, false);
   // Exercise the same verified Better Auth session boundary as the route handlers.
   const origin = "https://profiles.example";
   let link = "";
@@ -137,10 +134,7 @@ try {
   );
   const sharedResponse = await api.handle(request(undefined, false), "public", name + "c");
   assert.equal(sharedResponse.headers.get("cache-control"), "no-store");
-  assert.deepEqual(
-    (await sharedResponse.json()).profile.apps.map((app: { id: string }) => app.id),
-    [appSeed[0].id],
-  );
+  assert.equal("apps" in (await sharedResponse.json()).profile, false);
   assert.equal((await api.handle(request({ visibility: "private" }), "owner")).status, 200);
   assert.equal((await api.handle(request(undefined, false), "public", name + "c")).status, 404);
   const avatarStore = new MemoryStore();

@@ -448,7 +448,16 @@ func (e *engine) dispatch(command string, args json.RawMessage) (any, error) {
 			ID string `json:"id"`
 		}
 		json.Unmarshal(args, &input)
+		var frames []string
+		for _, clip := range e.lib.Index.Clips {
+			if clip.ID == input.ID {
+				frames = clip.FrameIDs
+			}
+		}
 		err := e.lib.DeleteClip(input.ID)
+		if err == nil {
+			err = e.dropClipScreenshots(frames)
+		}
 		return e.state(), err
 	case "deleteRecent":
 		if e.syncCancel != nil {

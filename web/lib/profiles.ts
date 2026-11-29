@@ -26,7 +26,6 @@ export type PublicProfile = Pick<
   "username" | "displayName" | "bio" | "githubUrl" | "websiteUrl"
 > & {
   avatarURL?: string;
-  apps?: AppEntry[];
 };
 type Patch = Partial<
   Pick<
@@ -159,7 +158,8 @@ export function profilePatch(value: unknown, apps: AppEntry[]): Patch & AvatarPa
   }
   return patch;
 }
-export function publicProfile(profile: Profile | null, apps: AppEntry[]): PublicProfile | null {
+/** Profiles show shared time and top apps from activity; the old hand-picked list stays private. */
+export function publicProfile(profile: Profile | null): PublicProfile | null {
   if (!profile || profile.visibility !== "public") return null;
   return {
     username: profile.username,
@@ -170,7 +170,6 @@ export function publicProfile(profile: Profile | null, apps: AppEntry[]): Public
     ...(profile.avatarMode !== "none"
       ? { avatarURL: `/api/profiles/${profile.username}/avatar?v=${Date.parse(profile.updatedAt)}` }
       : {}),
-    ...(profile.shareApps ? { apps: apps.filter((app) => profile.apps.includes(app.id)) } : {}),
   };
 }
 export interface ProfileRepository {
@@ -368,7 +367,7 @@ export class ProfileAPI {
         } catch {
           return response({ error: "Profile not found." }, 404);
         }
-        const result = publicProfile(await this.repo.find(username), await this.catalog());
+        const result = publicProfile(await this.repo.find(username));
         return result
           ? response({ profile: result })
           : response({ error: "Profile not found." }, 404);

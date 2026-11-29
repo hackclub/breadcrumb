@@ -16,7 +16,10 @@ const sha = (value: string | Uint8Array) => createHash("sha256").update(value).d
 const MAX_SECONDS = 9_999_999_999;
 /** Newest first: the key starts with the time remaining until a far-off date. */
 const indexKey = (participant: string, id: string, date: number) =>
-  `screenshot-index/${participant}/${String(MAX_SECONDS - Math.floor(date + 978307200)).padStart(10, "0")}-${id}`;
+  `screenshot-index/${participant}/${String(
+    // Clamped so dates outside 1970–2286 still make a key that sorts and parses.
+    Math.min(MAX_SECONDS, Math.max(0, MAX_SECONDS - Math.floor(date + 978307200))),
+  ).padStart(10, "0")}-${id}`;
 const refKey = (participant: string, ref: string, id: string) =>
   `screenshot-refs/${participant}/${ref}/${id}`;
 const progressKey = (participant: string) => `screenshot-index-progress/${participant}.json`;
@@ -202,17 +205,28 @@ export class Screenshots {
   }
   /** Deletes screenshots and keeps the rest of each capture. Pixels go once nothing uses them. */
   async remove(owner: string, participant: string, ids: string[]) {
+    // Until the scan finishes, an older capture may share pixels without a ref key yet.
+    if (!(await this.progress(participant)).done)
+      throw new APIProblem(
+        409,
+        "screenshot_scan_incomplete",
+        "Screenshots synced earlier are still being found.",
+        "Call POST /api/v1/screenshots/index until done is true, then delete.",
+      );
     let deleted = 0;
     for (const id of ids) {
       if (!uuid.safeParse(id).success) continue;
       const key = `captures/${participant}/${id.toLowerCase()}.json`;
       let found: { ref: string; date: number } | null = null;
+      let date: number | null = null;
       await this.store.update(key, (current) => {
         found = null;
         if (!current) return null;
         const value = JSON.parse(Buffer.from(current).toString()) as StoredCapture;
         const payload = value.upload.payload;
-        if (value.participant !== participant || (!payload.jpegRef && !payload.jpeg)) return null;
+        if (value.participant !== participant) return null;
+        date = value.upload.record.date;
+        if (!payload.jpegRef && !payload.jpeg) return null;
         found = {
           ref: payload.jpegRef || sha(Buffer.from(payload.jpeg!, "base64")),
           date: value.upload.record.date,
@@ -223,7 +237,12 @@ export class Screenshots {
         return Buffer.from(JSON.stringify(value));
       });
       const removed = found as { ref: string; date: number } | null;
-      if (!removed) continue;
+      if (!removed) {
+        // A scan or upload racing an earlier delete can leave an entry behind; clear it.
+        const at = date as number | null;
+        if (at !== null) await this.store.remove(indexKey(participant, id.toLowerCase(), at));
+        continue;
+      }
       await this.store.remove(indexKey(participant, id.toLowerCase(), removed.date));
       await this.store.remove(refKey(participant, removed.ref, id.toLowerCase()));
       const others = await this.store.list(`screenshot-refs/${participant}/${removed.ref}/`, "", 1);
@@ -282,7 +301,14 @@ export class Screenshots {
         );
       const result = await client.query(
         "INSERT INTO breadcrumb_integrations.shares(id,secret_hash,owner_id,participant,capture_id,expires_at) VALUES($1,$2,$3,$4,$5,now()+$6*interval '1 hour') RETURNING expires_at",
-        [id, hash, owner, participant, value.data.captureId, value.data.expiresInHours],
+        [
+          id,
+          hash,
+          owner,
+          participant,
+          value.data.captureId.toLowerCase(),
+          value.data.expiresInHours,
+        ],
       );
       await client.query("COMMIT");
       return {

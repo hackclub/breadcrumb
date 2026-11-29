@@ -7,6 +7,7 @@ import { APIProblem, apiJSON, problem, sameOrigin, smallJSON } from "./api-http"
 import { readActivity } from "./activity-api";
 import { getLeaderboards, LeaderboardError } from "./leaderboards";
 import { platformDB, requestQuota } from "./platform-db";
+import { analyticsIndex, type AnalyticsIndex } from "./analytics";
 import { connectionDetails } from "./devices";
 import { R2Store, type Store } from "./store";
 import { Screenshots } from "./screenshots";
@@ -40,6 +41,7 @@ export async function quota(principal: Pick<DataPrincipal, "owner" | "client">) 
     );
   return headers;
 }
+let analytics: { index?: AnalyticsIndex } | undefined;
 export async function integrationsAPI(request: Request, store?: Store) {
   let responseHeaders: Record<string, string> = {};
   const json = (value: unknown, headers: Record<string, string> = {}) =>
@@ -132,7 +134,10 @@ export async function integrationsAPI(request: Request, store?: Store) {
     const screenshots = new Screenshots(store, platformDB());
     if (path === "screenshots" || image) {
       const principal = await dataAccess(request, "/api/v1", ["screenshots:read"], true);
-      const headers = await quota(principal);
+      // A page of thumbnails is many image requests, so images have their own budget.
+      const headers = await quota(
+        image ? { ...principal, client: principal.client + ":images" } : principal,
+      );
       if (image) {
         const response = await screenshots.image(principal.participant, image[1]);
         for (const [key, value] of Object.entries(headers)) response.headers.set(key, value);
@@ -246,7 +251,13 @@ export async function integrationsAPI(request: Request, store?: Store) {
           "Use nextCursor from the previous response.",
         );
       return json(
-        await getLeaderboards().refresh(owner.participant, store, (body?.cursor as string) ?? ""),
+        await getLeaderboards().refresh(
+          owner.participant,
+          store,
+          (body?.cursor as string) ?? "",
+          // Synced time lives in the analytics database when one is configured.
+          (analytics ??= { index: analyticsIndex() }).index,
+        ),
       );
     }
     if (method === "GET") return json(await screenshots.shares(owner.owner));

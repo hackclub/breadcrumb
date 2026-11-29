@@ -171,6 +171,7 @@ export class Service {
     };
     let duplicate = false;
     let syncedAt = entry.receivedAt;
+    let record = upload.record;
     let screenshot = upload.payload.jpegRef
       ? { ref: upload.payload.jpegRef, date: upload.record.date }
       : null;
@@ -204,6 +205,8 @@ export class Service {
         fail(409, "Capture ID already contains different data");
       duplicate = true;
       syncedAt = previous!.receivedAt;
+      // Analytics keep the capture as first received, not labels changed since.
+      record = previous!.upload.record;
     }
     if (screenshot)
       await indexScreenshot(
@@ -213,8 +216,8 @@ export class Service {
         screenshot.date,
         screenshot.ref,
       );
-    await recordSynced(this.store, account.id, upload.record, syncedAt, this.analytics);
-    this.onSynced?.(account.id, upload.record.date);
+    await recordSynced(this.store, account.id, record, syncedAt, this.analytics);
+    this.onSynced?.(account.id, record.date);
     return Response.json({ id: upload.record.id, duplicate }, { status: duplicate ? 200 : 201 });
   }
   /** Round-trip latency from this function to each backing service. Reveals no account data. */
