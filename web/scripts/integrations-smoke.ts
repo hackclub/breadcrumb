@@ -150,6 +150,9 @@ try {
       .status,
     403,
   );
+  // Deletes wait for the account's scan for older screenshots.
+  assert.equal((await call("screenshots/delete", "POST", { ids: [captureId] }, 1)).status, 409);
+  assert.equal((await (await call("screenshots/index", "POST", {}, 1)).json()).done, true);
   assert.deepEqual(
     await (await call("screenshots/delete", "POST", { ids: [captureId] }, 1)).json(),
     {
