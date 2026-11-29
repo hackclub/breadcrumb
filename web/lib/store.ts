@@ -6,7 +6,6 @@ import {
   DeleteObjectCommand,
   ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 export interface Store {
   exists(key: string): Promise<boolean>;
   get(key: string): Promise<Uint8Array | null>;
@@ -18,7 +17,6 @@ export interface Store {
     cursor?: string,
     limit?: number,
   ): Promise<{ keys: string[]; cursor: string }>;
-  url(key: string): Promise<string>;
 }
 export class R2Store implements Store {
   client: S3Client;
@@ -151,13 +149,6 @@ export class R2Store implements Store {
       cursor: out.NextContinuationToken ?? "",
     };
   }
-  async url(key: string) {
-    return getSignedUrl(
-      this.client,
-      new GetObjectCommand({ Bucket: this.bucket, Key: this.prefix + key }),
-      { expiresIn: 300 },
-    );
-  }
 }
 export class MemoryStore implements Store {
   data = new Map<string, Uint8Array>();
@@ -182,8 +173,5 @@ export class MemoryStore implements Store {
   async list(p: string, c = "", n = 100) {
     const keys = [...this.data.keys()].filter((k) => k.startsWith(p) && k > c).sort();
     return { keys: keys.slice(0, n), cursor: keys.length > n ? keys[n - 1] : "" };
-  }
-  async url(k: string) {
-    return "https://r2.invalid/" + encodeURIComponent(k);
   }
 }

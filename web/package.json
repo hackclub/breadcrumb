@@ -27,7 +27,6 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1178.0",
-    "@aws-sdk/s3-request-presigner": "3.1178.0",
     "@better-auth/cimd": "1.7.28",
     "@better-auth/oauth-provider": "1.7.28",
     "@modelcontextprotocol/server": "2.4.0",
