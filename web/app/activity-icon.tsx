@@ -143,7 +143,11 @@ export function ActivityIcon({ name, project = false }: { name: string; project?
     ),
   };
   return (
-    <span className="category-icon" aria-hidden="true" data-category={symbol}>
+    <span
+      className="category-icon mr-[9px] inline-flex size-5.5 items-center justify-center rounded-[5px] bg-raised align-middle text-secondary"
+      aria-hidden="true"
+      data-category={symbol}
+    >
       <svg
         viewBox="0 0 24 24"
         width="15"

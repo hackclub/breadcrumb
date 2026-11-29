@@ -1,4 +1,4 @@
-import { AgentUsageView } from "../../web/app/agent-usage-view";
+import { AgentUsageView, controlsClass, toggleClass } from "../../web/app/agent-usage-view";
 import { useEffect, useState } from "react";
 import { TimeDashboard } from "../../web/app/time-dashboard";
 import { REFERENCE, calendarClock, type InsightDay } from "../../web/lib/insights";
@@ -7,7 +7,7 @@ import InsightsWorker from "./local-insights-worker?worker&inline";
 import { engine, isNative } from "./bridge";
 import type { State } from "./types";
 import type { AgentUsage } from "./agent-usage-types";
-import "../../web/app/dashboard.css";
+import "./tailwind.css";
 import "./local-dashboard.css";
 
 // Loaded only in the dashboard window, so the tray popup never parses this code.
@@ -94,12 +94,17 @@ export function LocalDashboard() {
         <span>Breadcrumb</span>
         <span>{demo ? "Example history" : "On this device"}</span>
       </div>
-      <nav aria-label="Dashboard view" className="agent-controls">
+      <nav aria-label="Dashboard view" className={controlsClass}>
         {[
           ["time", "Time"],
           ["agents", "Coding agents"],
         ].map(([id, label]) => (
-          <button key={id} aria-pressed={view === id} onClick={() => setView(id)}>
+          <button
+            key={id}
+            className={toggleClass}
+            aria-pressed={view === id}
+            onClick={() => setView(id)}
+          >
             {label}
           </button>
         ))}

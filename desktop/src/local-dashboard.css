@@ -40,11 +40,6 @@ body:has(.local-dashboard),
 .local-dashboard button {
   min-height: 0;
 }
-.local-dashboard .small-note {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-}
 @media (max-width: 600px) {
   .local-dashboard {
     padding: 20px;

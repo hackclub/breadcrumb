@@ -1,0 +1,69 @@
+/* Tailwind for the dashboard window, which renders the web app's dashboard components. Like
+   web/app/tailwind.css it skips Preflight, so the desktop's own styles keep their base rules. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+/* Unlike the web, style.css keeps its element defaults (button, p, label) unlayered, and those
+   would beat every layered utility. Unlayered utilities compete by specificity instead, like the
+   class rules they replaced. source(none) limits them to the files listed below, so classes in
+   the popup's own markup never become utilities. */
+@import "tailwindcss/utilities.css" source(none);
+@source "../../web/app/time-dashboard.tsx";
+@source "../../web/app/agent-usage-view.tsx";
+@source "../../web/app/activity-icon.tsx";
+@source "../../web/app/app-icon.tsx";
+@source "./local-dashboard.tsx";
+
+/* The shared theme tokens (themes.css), as in web/app/tailwind.css. */
+@theme inline {
+  --font-sans: var(--font);
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-secondary: var(--secondary);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-hover: var(--accent-hover);
+  --color-line: var(--line);
+  --color-frame: var(--frame);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-preview: var(--preview-bg);
+  --color-crumb: var(--crumb);
+  --color-crumb-strong: var(--crumb-strong);
+  --color-positive: var(--positive);
+  --color-danger: var(--danger);
+}
+
+/* The desktop root font size is 12px, so rem-based steps are pinned to the web's pixel sizes. */
+@theme {
+  --spacing: 4px;
+}
+
+/* Keep in sync with the dashboard block at the end of web/app/tailwind.css. */
+@theme {
+  --animate-skeleton: skeleton-pulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@utility skeleton {
+  display: inline-block;
+  border-radius: 4px;
+  background: var(--raised);
+  animation: var(--animate-skeleton);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility skeleton-caption {
+  width: 88px;
+  height: 10px;
+  vertical-align: middle;
+}

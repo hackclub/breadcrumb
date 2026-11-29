@@ -93,17 +93,32 @@
   }
 }
 
-/* Leaderboard and connections: the old 620px max-width breakpoint (inclusive, unlike `max-*`)
-   and the loading placeholder pulse. */
+/* Leaderboard and connections: the old 620px max-width breakpoint (inclusive, unlike `max-*`). */
 @custom-variant narrow (@media (max-width: 620px));
+/* Dashboards (time-dashboard.tsx, agent-usage-view.tsx), also used by profile and connection
+   placeholders: a pulsing loading skeleton. desktop/src/tailwind.css repeats this block. */
 @theme {
-  --animate-leaderboard-pulse: leaderboard-pulse 1.5s ease-in-out infinite alternate;
-  @keyframes leaderboard-pulse {
-    from {
-      opacity: 0.45;
-    }
-    to {
-      opacity: 0.9;
-    }
+  --animate-skeleton: skeleton-pulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.45;
   }
+  to {
+    opacity: 0.9;
+  }
+}
+@utility skeleton {
+  display: inline-block;
+  border-radius: 4px;
+  background: var(--raised);
+  animation: var(--animate-skeleton);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility skeleton-caption {
+  width: 88px;
+  height: 10px;
+  vertical-align: middle;
 }

@@ -171,12 +171,15 @@ export default function Portal({
   const dashboard = (
     <section>
       <TimeDashboard days={days ?? []} loading={days === null} timeZone={timeZone} />
-      <div className="dashboard-feedback">
-        <p className="sync-count">
+      <div className="h-[124px]">
+        <p className="sync-count mx-0 mt-3 mb-0 flex h-[54px] min-h-9 flex-wrap content-start gap-x-4 text-[11px] leading-[18px] text-muted [&>span:first-child]:w-[120px] [&>span:first-child]:shrink-0 [&>span:last-child]:min-w-[180px] [&>span:last-child]:flex-1">
           <span>{days ? `${captures.toLocaleString()} captures` : "Loading synced captures…"}</span>
           <span>{latest ? `Last synced ${new Date(latest).toLocaleString()}` : ""}</span>
         </p>
-        <p className="dashboard-message" role={statsError ? "alert" : "status"}>
+        <p
+          className="dashboard-message mx-0 mt-2 mb-0 h-12 overflow-auto text-[11px] leading-[18px] text-subtle"
+          role={statsError ? "alert" : "status"}
+        >
           {statsError ||
             (indexing
               ? "Updating older activity… Your dashboard will fill in as it’s indexed."

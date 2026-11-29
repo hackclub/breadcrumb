@@ -27,7 +27,7 @@ async function responseData(response: Response) {
   return body;
 }
 // Below 620px rows grow and the apps drop under the name; see the `narrow` variant in tailwind.css.
-const pulse = "bg-raised animate-leaderboard-pulse motion-reduce:animate-none";
+const pulse = "bg-raised animate-skeleton motion-reduce:animate-none";
 const avatar =
   "relative flex-[0_0_36px] overflow-hidden rounded-[50%] border border-line bg-raised text-[12px] text-muted narrow:basis-[30px]";
 const row =
@@ -39,9 +39,9 @@ const pageButton = `${quiet} px-2 py-[7px] text-[11px]`;
 const person = "flex min-w-0 items-center gap-[11px] narrow:gap-2";
 const names = "grid min-w-0 gap-[3px]";
 const privateApps = "text-[11px] text-subtle";
-// App icons are sized in dashboard.css, which is unlayered, so these sizes need `!` to win.
+// The child selectors outrank the icon's own size and margin classes.
 const appChip =
-  "inline-flex min-w-0 items-center gap-[5px] text-[11px] text-muted narrow:text-[10px] [&>:first-child]:m-0! [&>:first-child]:size-5! [&>:first-child]:flex-[0_0_20px] narrow:[&>:first-child]:size-4! narrow:[&>:first-child]:basis-4";
+  "inline-flex min-w-0 items-center gap-[5px] text-[11px] text-muted narrow:text-[10px] [&>:first-child]:m-0 [&>:first-child]:size-5 [&>:first-child]:flex-[0_0_20px] narrow:[&>:first-child]:size-4 narrow:[&>:first-child]:basis-4";
 /** A loading bar; `width` keeps each one the size of the text it stands in for. */
 function Placeholder({ width = "w-20" }: { width?: string }) {
   return (

@@ -107,7 +107,7 @@ export function Connections() {
       return failed ? (
         <p>Connections couldn’t be loaded.</p>
       ) : (
-        // `.skeleton` (dashboard.css) is unlayered and inline-block, so `block` needs `!` to win.
+        // `skeleton` is inline-block; `!` makes `block` win regardless of utility order.
         <div className="skeleton block! h-[110px]" />
       );
     if (!list.length) return <p>{empty}</p>;
