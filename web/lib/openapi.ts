@@ -168,21 +168,27 @@ export function openAPI() {
       "/api/v1/screenshots": {
         get: {
           operationId: "listScreenshots",
-          summary: "List your own screenshot IDs",
+          summary: "List your own uploaded screenshots",
           security: [{ oauth: ["screenshots:read"] }, { browserSession: [] }],
           description:
-            "Capture-ID order, 20 records per page. No image bytes, window titles, app names or trees.",
+            "Newest first. Only captures whose screenshot was uploaded from a saved clip. No image bytes, window titles, app names or trees. complete is false until screenshots synced before this list existed have been found (POST /api/v1/screenshots/index).",
           parameters: [
             param(
               "cursor",
               { type: "string", maxLength: 2048 },
               "Opaque nextCursor from previous page.",
             ),
+            param(
+              "limit",
+              { type: "integer", minimum: 1, maximum: 100, default: 20 },
+              "Page size.",
+            ),
           ],
           responses: responses({
             type: "object",
-            required: ["entries", "nextCursor"],
+            required: ["entries", "nextCursor", "complete"],
             properties: {
+              complete: { type: "boolean" },
               entries: {
                 type: "array",
                 items: {
@@ -325,6 +331,34 @@ export function openAPI() {
           security: session,
           requestBody: body({ enabled: { type: "boolean" }, shareApps: { type: "boolean" } }),
           responses: responses(object),
+        },
+      },
+      "/api/v1/screenshots/index": {
+        post: {
+          operationId: "indexScreenshots",
+          summary: "Find screenshots synced earlier, one bounded page of captures per call",
+          security: session,
+          responses: responses({
+            type: "object",
+            properties: { done: { type: "boolean" }, checked: { type: "integer" } },
+          }),
+        },
+      },
+      "/api/v1/screenshots/delete": {
+        post: {
+          operationId: "deleteScreenshots",
+          summary: "Delete uploaded screenshots and keep their captures",
+          description:
+            "Send up to 50 ids, or all: true to delete the newest 50 and repeat while more is true. Share links for deleted screenshots stop working.",
+          security: session,
+          requestBody: body({
+            ids: { type: "array", items: { type: "string", format: "uuid" }, maxItems: 50 },
+            all: { type: "boolean" },
+          }),
+          responses: responses({
+            type: "object",
+            properties: { deleted: { type: "integer" }, more: { type: "boolean" } },
+          }),
         },
       },
       "/api/v1/leaderboard/refresh": {

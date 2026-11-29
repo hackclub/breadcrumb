@@ -56,6 +56,8 @@ export async function integrationsAPI(request: Request, store?: Store) {
       "leaderboard/preferences",
       "leaderboard/refresh",
       "screenshots",
+      "screenshots/index",
+      "screenshots/delete",
       "shares",
     ];
     const image = /^screenshots\/([a-f0-9-]+)\/image$/.exec(path);
@@ -77,7 +79,9 @@ export async function integrationsAPI(request: Request, store?: Store) {
           ? ["GET", "DELETE"]
           : path === "leaderboard/preferences"
             ? ["GET", "PATCH"]
-            : path === "leaderboard/refresh"
+            : path === "leaderboard/refresh" ||
+                path === "screenshots/index" ||
+                path === "screenshots/delete"
               ? ["POST"]
               : ["GET", "POST", "DELETE"];
     if (!allowed.includes(method))
@@ -135,7 +139,11 @@ export async function integrationsAPI(request: Request, store?: Store) {
         return response;
       }
       return json(
-        await screenshots.list(principal.participant, url.searchParams.get("cursor") ?? ""),
+        await screenshots.list(
+          principal.participant,
+          url.searchParams.get("cursor") ?? "",
+          Number(url.searchParams.get("limit") ?? 20) || 20,
+        ),
         headers,
       );
     }
@@ -195,6 +203,25 @@ export async function integrationsAPI(request: Request, store?: Store) {
           lastUsed: details.get(entry.clientId)?.lastUsed ?? null,
         })),
       });
+    }
+    if (path === "screenshots/index") return json(await screenshots.reindex(owner.participant));
+    if (path === "screenshots/delete") {
+      const body = (await smallJSON(request)) as { ids?: unknown; all?: unknown };
+      if (body?.all === true)
+        return json(await screenshots.removeAll(owner.owner, owner.participant));
+      if (
+        !Array.isArray(body?.ids) ||
+        !body.ids.length ||
+        body.ids.length > 50 ||
+        body.ids.some((id) => typeof id !== "string")
+      )
+        throw new APIProblem(
+          400,
+          "invalid_request",
+          "Choose between 1 and 50 screenshots.",
+          "Send ids from GET /api/v1/screenshots, or all: true.",
+        );
+      return json(await screenshots.remove(owner.owner, owner.participant, body.ids as string[]));
     }
     if (path === "leaderboard/preferences")
       return json(

@@ -42,7 +42,8 @@ try {
     ]);
     const captureId = "00000000-0000-4000-8000-000000000001";
     let revoked = false,
-      disconnected = false;
+      disconnected = false,
+      deleted: string[] = [];
     await page.route("**/api/v1/connections", async (route) => {
       if (route.request().method() === "DELETE") {
         expect(route.request().postDataJSON()).toEqual({ id: "grant" });
@@ -80,14 +81,20 @@ try {
           },
         });
     });
-    await page.route("**/api/v1/screenshots", (route) =>
+    await page.route("**/api/v1/screenshots?*", (route) =>
       route.fulfill({
         json: {
           entries: [{ id: captureId, date: "2026-01-02T12:00:00Z", hasScreenshot: true }],
           nextCursor: "",
+          complete: true,
         },
       }),
     );
+    await page.route("**/api/v1/screenshots/delete", async (route) => {
+      deleted = route.request().postDataJSON().ids;
+      await route.fulfill({ json: { deleted: deleted.length } });
+    });
+    page.on("dialog", (dialog) => void dialog.accept());
     await page.route("**/api/v1/screenshots/*/image", (route) =>
       route.fulfill({
         contentType: "image/png",
@@ -122,17 +129,7 @@ try {
     await expect(devices.locator(".connection-row").first()).toContainText("macOS · Apple silicon");
     await expect(devices.locator(".connection-row").nth(1)).toContainText("Last used 3 hours ago");
     await expect(devices.getByText("Upload all existing and future captures").first()).toBeHidden();
-    await expect(page.locator(".screenshot-preview")).toHaveCount(0);
-    await page.locator(".capture-choice").click();
-    await expect(page.locator(".screenshot-preview img")).toBeVisible();
-    await page.getByRole("combobox", { name: "Link expires after" }).selectOption("1");
-    await page.getByRole("button", { name: "Create share link" }).click();
-    await expect(page.getByRole("textbox", { name: "Screenshot share link" })).toHaveValue(
-      origin + "/s/synthetic-link",
-    );
-    await page.getByRole("button", { name: "Revoke link", exact: true }).click();
-    expect(revoked).toBe(true);
-    await expect(page.getByRole("textbox", { name: "Screenshot share link" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Manage screenshots →" })).toBeVisible();
     await page
       .locator(".connection-row")
       .filter({ hasText: "Personal assistant" })
@@ -144,13 +141,46 @@ try {
       true,
     );
     await page.screenshot({
-      path: `test-results/integrations/sharing-${width}.png`,
+      path: `test-results/integrations/connections-${width}.png`,
       fullPage: true,
     });
+    // Screenshots: open one, share it with a chosen expiry, revoke the link, then delete it.
+    await page.goto(origin + "/screenshots");
+    const dialog = page.getByRole("dialog", { name: "Screenshot" });
+    await expect(dialog).toBeHidden();
+    await page.getByRole("button", { name: /^Open screenshot from / }).click();
+    await expect(dialog.getByRole("img")).toBeVisible();
+    await dialog.getByRole("combobox", { name: "Link expires after" }).selectOption("1");
+    await dialog.getByRole("button", { name: "Create share link" }).click();
+    await expect(dialog.getByRole("textbox", { name: "Screenshot share link" })).toHaveValue(
+      origin + "/s/synthetic-link",
+    );
+    await page.screenshot({
+      path: `test-results/integrations/screenshot-viewer-${width}.png`,
+      fullPage: true,
+    });
+    await dialog.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(page.getByText("Shared", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Revoke link", exact: true }).click();
+    expect(revoked).toBe(true);
+    await expect(page.getByRole("button", { name: "Revoke link", exact: true })).toHaveCount(0);
+    await page.getByRole("checkbox", { name: /^Select screenshot from / }).check();
+    await expect(page.getByText("1 screenshot selected")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.screenshot({
+      path: `test-results/integrations/screenshots-${width}.png`,
+      fullPage: true,
+    });
+    await page.getByRole("button", { name: "Delete selected", exact: true }).click();
+    await expect(page.getByText("Deleted 1 screenshot.")).toBeVisible();
+    expect(deleted).toEqual([captureId]);
+    await expect(page.getByRole("heading", { name: "No uploaded screenshots" })).toBeVisible();
     await page.close();
   }
   console.log(
-    "Passed: desktop/mobile device names and last use, connection withdrawal, screenshot preview, explicit link creation, expiry choice, link revocation and no horizontal overflow.",
+    "Passed: desktop/mobile device names and last use, connection withdrawal, screenshot viewer, explicit link creation, expiry choice, link revocation, selection and deletion, and no horizontal overflow.",
   );
 } finally {
   await browser.close();

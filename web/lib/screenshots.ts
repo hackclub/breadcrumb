@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { Pool } from "pg";
 import type { Store } from "./store";
 import { APIProblem } from "./api-http";
+import { canonical } from "./canonical";
 const uuid = z.uuid();
 const hidden = () =>
   new APIProblem(
@@ -11,6 +12,33 @@ const hidden = () =>
     "Screenshot not found or no longer shared.",
     "Check the link or ask its owner to share it again.",
   );
+const sha = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
+const MAX_SECONDS = 9_999_999_999;
+/** Newest first: the key starts with the time remaining until a far-off date. */
+const indexKey = (participant: string, id: string, date: number) =>
+  `screenshot-index/${participant}/${String(MAX_SECONDS - Math.floor(date + 978307200)).padStart(10, "0")}-${id}`;
+const refKey = (participant: string, ref: string, id: string) =>
+  `screenshot-refs/${participant}/${ref}/${id}`;
+const progressKey = (participant: string) => `screenshot-index-progress/${participant}.json`;
+type Progress = { cursor: string; checked: number; done: boolean };
+type StoredCapture = {
+  participant: string;
+  digest?: string;
+  upload: { record: { id: string; date: number }; payload: { jpeg?: string; jpegRef?: string } };
+};
+
+/** Record that a synced capture has a screenshot, so people can find and delete it. */
+export async function indexScreenshot(
+  store: Store,
+  participant: string,
+  id: string,
+  date: number,
+  ref: string,
+) {
+  await store.create(refKey(participant, ref, id), new Uint8Array());
+  await store.create(indexKey(participant, id, date), new Uint8Array());
+}
+
 export const sharesSchema = `CREATE TABLE IF NOT EXISTS breadcrumb_integrations.shares (
   id text PRIMARY KEY, secret_hash text NOT NULL, owner_id text NOT NULL REFERENCES breadcrumb_auth."user"(id) ON DELETE CASCADE,
   participant text NOT NULL, capture_id text NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
@@ -56,7 +84,62 @@ export class Screenshots {
       },
     });
   }
-  async list(participant: string, cursor = "") {
+  async progress(participant: string): Promise<Progress> {
+    const raw = await this.store.get(progressKey(participant));
+    return raw ? JSON.parse(Buffer.from(raw).toString()) : { cursor: "", checked: 0, done: false };
+  }
+  /** Finds screenshots synced before the index existed, one page of captures per call. */
+  async reindex(participant: string) {
+    const before = await this.progress(participant);
+    if (before.done) return before;
+    const page = await this.store.list(`captures/${participant}/`, before.cursor, 100);
+    for (let i = 0; i < page.keys.length; i += 10)
+      await Promise.all(
+        page.keys.slice(i, i + 10).map(async (key) => {
+          const raw = await this.store.get(key);
+          if (!raw) return;
+          const entry = JSON.parse(Buffer.from(raw).toString()) as StoredCapture;
+          if (entry.participant !== participant) return;
+          let ref = entry.upload.payload.jpegRef;
+          if (!ref && entry.upload.payload.jpeg) {
+            // Very old uploads kept pixels inline. Move them to shared image storage.
+            const image = Buffer.from(entry.upload.payload.jpeg, "base64");
+            const inline = sha(image);
+            await this.store.create(`images/${participant}/${inline}.jpg`, image);
+            await this.store.update(key, (current) => {
+              if (!current) return null;
+              const value = JSON.parse(Buffer.from(current).toString()) as StoredCapture;
+              if (!value.upload.payload.jpeg) return null;
+              value.upload.payload.jpegRef = inline;
+              value.upload.payload.jpeg = "";
+              value.digest = sha(canonical(value.upload));
+              return Buffer.from(JSON.stringify(value));
+            });
+            ref = inline;
+          }
+          if (ref)
+            await indexScreenshot(
+              this.store,
+              participant,
+              entry.upload.record.id,
+              entry.upload.record.date,
+              ref,
+            );
+        }),
+      );
+    const next = {
+      cursor: page.cursor,
+      checked: before.checked + page.keys.length,
+      done: !page.cursor,
+    };
+    await this.store.update(progressKey(participant), (current) => {
+      const value = current ? (JSON.parse(Buffer.from(current).toString()) as Progress) : null;
+      if (value && (value.done || value.cursor !== before.cursor)) return null;
+      return Buffer.from(JSON.stringify(next));
+    });
+    return next;
+  }
+  async list(participant: string, cursor = "", limit = 20) {
     if (cursor.length > 2048)
       throw new APIProblem(
         400,
@@ -64,23 +147,73 @@ export class Screenshots {
         "Invalid cursor.",
         "Use nextCursor from the previous response.",
       );
-    const page = await this.store.list(`captures/${participant}/`, cursor, 20);
-    const entries = [];
-    for (let i = 0; i < page.keys.length; i += 5)
-      entries.push(
-        ...(await Promise.all(
-          page.keys.slice(i, i + 5).map(async (key) => {
-            const id = key.split("/").at(-1)!.slice(0, -5),
-              entry = await this.capture(participant, id);
-            return {
-              id: entry.upload.record.id,
-              date: new Date((entry.upload.record.date + 978307200) * 1000).toISOString(),
-              hasScreenshot: Boolean(entry.upload.payload.jpeg || entry.upload.payload.jpegRef),
-            };
-          }),
-        )),
+    const [page, progress] = await Promise.all([
+      this.store.list(
+        `screenshot-index/${participant}/`,
+        cursor,
+        Math.min(Math.max(limit, 1), 100),
+      ),
+      this.progress(participant),
+    ]);
+    return {
+      entries: page.keys.map((key) => {
+        const name = key.split("/").at(-1)!;
+        return {
+          id: name.slice(11),
+          date: new Date((MAX_SECONDS - Number(name.slice(0, 10))) * 1000).toISOString(),
+          hasScreenshot: true,
+        };
+      }),
+      nextCursor: page.cursor,
+      complete: progress.done,
+    };
+  }
+  /** Deletes screenshots and keeps the rest of each capture. Pixels go once nothing uses them. */
+  async remove(owner: string, participant: string, ids: string[]) {
+    let deleted = 0;
+    for (const id of ids) {
+      if (!uuid.safeParse(id).success) continue;
+      const key = `captures/${participant}/${id.toLowerCase()}.json`;
+      let found: { ref: string; date: number } | null = null;
+      await this.store.update(key, (current) => {
+        found = null;
+        if (!current) return null;
+        const value = JSON.parse(Buffer.from(current).toString()) as StoredCapture;
+        const payload = value.upload.payload;
+        if (value.participant !== participant || (!payload.jpegRef && !payload.jpeg)) return null;
+        found = {
+          ref: payload.jpegRef || sha(Buffer.from(payload.jpeg!, "base64")),
+          date: value.upload.record.date,
+        };
+        delete payload.jpegRef;
+        payload.jpeg = "";
+        value.digest = sha(canonical(value.upload));
+        return Buffer.from(JSON.stringify(value));
+      });
+      const removed = found as { ref: string; date: number } | null;
+      if (!removed) continue;
+      await this.store.remove(indexKey(participant, id.toLowerCase(), removed.date));
+      await this.store.remove(refKey(participant, removed.ref, id.toLowerCase()));
+      const others = await this.store.list(`screenshot-refs/${participant}/${removed.ref}/`, "", 1);
+      if (!others.keys.length) await this.store.remove(`images/${participant}/${removed.ref}.jpg`);
+      deleted++;
+    }
+    if (deleted)
+      await this.pool.query(
+        "DELETE FROM breadcrumb_integrations.shares WHERE owner_id=$1 AND capture_id = ANY($2)",
+        [owner, ids.map((id) => id.toLowerCase())],
       );
-    return { entries, nextCursor: page.cursor };
+    return { deleted };
+  }
+  /** Deletes up to 50 of the newest screenshots. Call again while more remain. */
+  async removeAll(owner: string, participant: string) {
+    const page = await this.list(participant, "", 50);
+    const { deleted } = await this.remove(
+      owner,
+      participant,
+      page.entries.map((entry) => entry.id),
+    );
+    return { deleted, more: Boolean(page.nextCursor) || !page.complete };
   }
   async share(owner: string, participant: string, input: unknown) {
     const value = z

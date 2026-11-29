@@ -8,23 +8,14 @@ import { analyticsIndex, type AnalyticsIndex, type IndexedSample } from "./analy
 import { recordSynced, syncedSummary, syncSample } from "./sync";
 import { Timing } from "./timing";
 import { platformDB } from "./platform-db";
+import { canonical } from "./canonical";
+import { indexScreenshot } from "./screenshots";
 import { registerDevice } from "./devices";
 import type { Pool } from "pg";
 import { createAuthAccess, type AuthAccess, type Identity } from "./auth";
 export const sha = (s: string | Uint8Array) => createHash("sha256").update(s).digest("hex");
 const secret = () => randomBytes(32).toString("hex");
 const bytes = (v: unknown) => Buffer.from(JSON.stringify(v));
-const canonical = (v: unknown): string =>
-  v === null || typeof v !== "object"
-    ? JSON.stringify(v)
-    : Array.isArray(v)
-      ? "[" + v.map(canonical).join(",") + "]"
-      : "{" +
-        Object.keys(v)
-          .sort()
-          .map((k) => JSON.stringify(k) + ":" + canonical((v as Record<string, unknown>)[k]))
-          .join(",") +
-        "}";
 const equal = (a: string, b: string) =>
   a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 class HTTPError extends Error {
@@ -180,7 +171,11 @@ export class Service {
     };
     let duplicate = false;
     let syncedAt = entry.receivedAt;
+    let screenshot = upload.payload.jpegRef
+      ? { ref: upload.payload.jpegRef, date: upload.record.date }
+      : null;
     if (!(await this.store.create(key, bytes(entry)))) {
+      screenshot = null;
       const previous = await this.read<Entry>(key);
       // Normalize legacy inline screenshots for idempotent retries after upgrading.
       if (previous?.upload.payload.jpeg) {
@@ -201,6 +196,7 @@ export class Service {
           stored.digest = sha(canonical(stored.upload));
           return bytes(stored);
         });
+        screenshot = { ref, date: previous!.upload.record.date };
       } else if (
         (ref && ref !== had) ||
         canonical(withoutScreenshot(previous!.upload)) !== canonical(withoutScreenshot(upload))
@@ -209,6 +205,14 @@ export class Service {
       duplicate = true;
       syncedAt = previous!.receivedAt;
     }
+    if (screenshot)
+      await indexScreenshot(
+        this.store,
+        account.id,
+        upload.record.id,
+        screenshot.date,
+        screenshot.ref,
+      );
     await recordSynced(this.store, account.id, upload.record, syncedAt, this.analytics);
     this.onSynced?.(account.id, upload.record.date);
     return Response.json({ id: upload.record.id, duplicate }, { status: duplicate ? 200 : 201 });

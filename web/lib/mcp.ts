@@ -87,7 +87,7 @@ export function mcpServer(principal: DataPrincipal, store: Store) {
       "breadcrumb_list_screenshots",
       {
         description:
-          "List your own screenshot IDs and timestamps in capture-ID order. Fetch an image only when needed. No screenshots become public.",
+          "List the screenshots you uploaded from saved clips, newest first, as IDs and timestamps. Fetch an image only when needed. No screenshots become public.",
         inputSchema: z.object({ cursor: z.string().max(2048).default("") }).strict(),
         annotations,
       },

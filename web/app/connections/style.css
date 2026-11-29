@@ -80,55 +80,6 @@
   display: block;
   height: 110px;
 }
-.capture-list {
-  max-height: 250px;
-  overflow-y: auto;
-}
-.capture-choice {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  color: var(--ink);
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.capture-choice span {
-  color: var(--muted);
-}
-.capture-choice:hover,
-.capture-choice[aria-pressed="true"] {
-  background: var(--surface);
-}
-.screenshot-preview {
-  margin-top: 20px;
-}
-.screenshot-preview img {
-  display: block;
-  width: 100%;
-  max-height: 520px;
-  object-fit: contain;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--surface);
-}
-.share-actions,
-.share-result {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
-}
-.share-actions select {
-  padding: 8px 30px 8px 13px;
-}
-.share-result input {
-  min-width: 0;
-  flex: 1;
-}
 @media (max-width: 620px) {
   .connections-panel {
     padding: 16px;
