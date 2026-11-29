@@ -28,7 +28,6 @@ async function fixture() {
     NODE_ENV: "test" as const,
     PUBLIC_URL: root,
     ALLOWED_EMAILS: identity.email,
-    REVIEW_AGENT_TOKENS: JSON.stringify({ test: "a".repeat(64) }),
   };
   // Corpus tests inject an auth boundary; real Better Auth flows live in auth.test.ts.
   const service = new Service(store, env, {
@@ -213,52 +212,6 @@ test("chunked upload survives retries and cannot be completed by another user", 
     200,
   );
 });
-test("agent claims are exclusive and evidence-backed results are immutable", async () => {
-  const { service, token } = await fixture();
-  await service.dispatch(req("/v1/ingest", upload, token));
-  assert.equal((await service.dispatch(req("/v1/review/claim", {}, token))).status, 401);
-  const claims = await Promise.all([
-    service.dispatch(req("/v1/review/claim", {}, "a".repeat(64))),
-    service.dispatch(req("/v1/review/claim", {}, "a".repeat(64))),
-  ]);
-  const jobs = await Promise.all(claims.map((r) => r.json()));
-  assert.equal(jobs.filter((j) => j.job).length, 1);
-  const j = jobs.find((j) => j.job);
-  assert.ok(j.captureURL);
-  assert.equal(j.capture.upload.payload, undefined);
-  const result = {
-    job: j.job,
-    lease: j.lease,
-    generation: j.generation,
-    model: "synthetic",
-    version: "test",
-    summary: "Editor and side video",
-    session: "Project",
-    labels: [
-      { activity: "Coding", role: "focused", evidence: "Editor", confidence: "high" },
-      {
-        activity: "YouTube page",
-        role: "alongside",
-        evidence: "Side window visible; playback unknown",
-        confidence: "medium",
-      },
-    ],
-    flags: ["playback-unverified"],
-  };
-  assert.equal(
-    (await service.dispatch(req("/v1/review/submit", result, "a".repeat(64)))).status,
-    201,
-  );
-  assert.equal(
-    (await service.dispatch(req("/v1/review/submit", result, "a".repeat(64)))).status,
-    409,
-  );
-  assert.equal(
-    (await (await service.dispatch(req("/v1/review/claim", {}, "a".repeat(64)))).json()).job,
-    null,
-  );
-});
-
 test("native-size capture validation handles multi-megabyte base64 without regex stack overflow", async () => {
   const { service, token } = await fixture();
   const large = {

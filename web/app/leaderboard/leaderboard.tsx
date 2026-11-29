@@ -57,6 +57,7 @@ export function Leaderboard() {
   >("loading");
   const [saving, setSaving] = useState(false);
   const [indexing, setIndexing] = useState(false);
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const refreshController = useRef<AbortController | null>(null);
   const refreshCursor = useRef("");
   const [notice, setNotice] = useState("");
@@ -130,9 +131,10 @@ export function Leaderboard() {
     const controller = new AbortController();
     refreshController.current = controller;
     setIndexing(true);
-    setNotice("Updating your shared time…");
+    setRefreshFailed(false);
+    setNotice("Adding your past time…");
     try {
-      for (let count = 0; count < 50; count++) {
+      for (let count = 0; count < 500; count++) {
         const value = await responseData(
           await fetch("/api/v1/leaderboard/refresh", {
             method: "POST",
@@ -142,17 +144,21 @@ export function Leaderboard() {
           }),
         );
         if (controller.signal.aborted) return;
-        refreshCursor.current = value.nextCursor || "";
-        if (value.done) {
+        const next = value.nextCursor || "";
+        if (value.done || !next || next === refreshCursor.current) {
           refreshCursor.current = "";
-          setNotice("Your shared time is up to date.");
+          setNotice("Up to date.");
           setRefresh((value) => value + 1);
           return;
         }
+        refreshCursor.current = next;
       }
-      setNotice("More activity is ready to update. Continue below.");
+      throw Error("Too many pages");
     } catch {
-      if (!controller.signal.aborted) setNotice("Your update paused. Try updating again below.");
+      if (!controller.signal.aborted) {
+        setRefreshFailed(true);
+        setNotice("Could not add your past time.");
+      }
     } finally {
       if (refreshController.current === controller) setIndexing(false);
     }
@@ -162,10 +168,11 @@ export function Leaderboard() {
     const before = preferences;
     setPreferences(next);
     setSaving(true);
-    setNotice("Saving sharing preferences…");
+    setNotice("Saving…");
     if (!next.enabled) {
       refreshController.current?.abort();
       setIndexing(false);
+      setRefreshFailed(false);
     }
     try {
       const value = await responseData(
@@ -176,15 +183,13 @@ export function Leaderboard() {
         }),
       );
       setPreferences(value);
-      setNotice(
-        value.enabled ? "Sharing preferences saved." : "You are hidden from the leaderboard.",
-      );
+      setNotice(value.enabled ? "Saved." : "You're hidden from the leaderboard.");
       setRefresh((value) => value + 1);
       if (value.enabled && (!preferences?.enabled || (value.shareApps && !preferences?.shareApps)))
         void refreshSharedTime();
     } catch {
       setPreferences(before);
-      setNotice("Could not save your sharing settings. Please try again.");
+      setNotice("Could not save. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -203,90 +208,63 @@ export function Leaderboard() {
         aria-label="Your leaderboard sharing"
         aria-busy={preferenceState === "loading" || saving}
       >
-        <div>
-          <h2>Your place here</h2>
+        {preferenceState === "loading" ? (
+          <div className="leaderboard-preference-skeleton" aria-label="Loading sharing preferences">
+            <Placeholder />
+            <Placeholder />
+          </div>
+        ) : preferenceState === "signed-out" ? (
           <p>
-            Public profiles appear by default. Hide your time here or make your profile private. App
-            usage is shared separately.
+            <a className="leaderboard-link" href="/">
+              Sign in
+            </a>{" "}
+            to join the leaderboard.
           </p>
-        </div>
-        <div className="leaderboard-sharing-controls">
-          {preferenceState === "loading" ? (
-            <div
-              className="leaderboard-preference-skeleton"
-              aria-label="Loading sharing preferences"
-            >
-              <Placeholder />
-              <Placeholder />
-            </div>
-          ) : preferenceState === "signed-out" ? (
-            <p>
-              <a className="leaderboard-link" href="/">
-                Sign in
-              </a>{" "}
-              to choose what you share.
-            </p>
-          ) : preferenceState === "error" ? (
-            <p>
-              Sharing settings are unavailable.{" "}
-              <a className="leaderboard-link" href="/profile">
-                Open your profile
-              </a>
-              .
-            </p>
-          ) : (
-            preferences && (
-              <>
-                {preferences.profileReady === false && (
-                  <p className="leaderboard-profile-hint">
-                    <a className="leaderboard-link" href="/profile">
-                      Set up a public profile
-                    </a>{" "}
-                    to join the leaderboard.
-                  </p>
-                )}
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={preferences.enabled}
-                    disabled={saving || preferences.profileReady === false}
-                    onChange={(event) =>
-                      void save({ ...preferences, enabled: event.currentTarget.checked })
-                    }
-                  />
-                  <span>Show my observed time</span>
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={preferences.shareApps}
-                    disabled={saving || !preferences.enabled || preferences.profileReady === false}
-                    onChange={(event) =>
-                      void save({ ...preferences, shareApps: event.currentTarget.checked })
-                    }
-                  />
-                  <span>Also share my most-used apps and their time</span>
-                </label>
-              </>
-            )
-          )}
-          {preferences?.enabled && preferences.profileReady !== false && (
-            <button
-              className="quiet leaderboard-refresh"
-              disabled={indexing || saving}
-              onClick={() => void refreshSharedTime()}
-            >
-              {indexing
-                ? "Updating shared time…"
-                : refreshCursor.current
-                  ? "Continue updating"
-                  : "Update shared time"}
+        ) : preferenceState === "error" ? (
+          <p>Sharing settings are unavailable right now.</p>
+        ) : preferences?.profileReady === false ? (
+          <p>
+            <a className="leaderboard-link" href="/profile">
+              Make a public profile
+            </a>{" "}
+            to join the leaderboard.
+          </p>
+        ) : (
+          preferences && (
+            <>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={preferences.enabled}
+                  disabled={saving}
+                  onChange={(event) =>
+                    void save({ ...preferences, enabled: event.currentTarget.checked })
+                  }
+                />
+                <span>Show me on the leaderboard</span>
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={preferences.shareApps}
+                  disabled={saving || !preferences.enabled}
+                  onChange={(event) =>
+                    void save({ ...preferences, shareApps: event.currentTarget.checked })
+                  }
+                />
+                <span>Include my top apps</span>
+              </label>
+            </>
+          )
+        )}
+        <p className="leaderboard-notice" role="status">
+          {notice}
+          {refreshFailed && !indexing && (
+            <button className="quiet leaderboard-retry" onClick={() => void refreshSharedTime()}>
+              Try again
             </button>
           )}
-          <p className="leaderboard-notice" role="status">
-            {notice}
-          </p>
-        </div>
+        </p>
       </section>
       <section className="leaderboard-board" aria-label="Community leaderboard" aria-busy={loading}>
         <div className="leaderboard-toolbar">

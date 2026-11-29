@@ -18,62 +18,58 @@
   margin: 0;
 }
 .leaderboard-sharing {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  min-height: 174px;
-  padding: 22px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  min-height: 60px;
+  padding: 12px 0;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  font-size: 13px;
 }
-.leaderboard-sharing h2,
+.leaderboard-sharing p {
+  margin: 0;
+  color: var(--secondary);
+}
 .leaderboard-toolbar h2 {
   font-size: 18px;
   font-weight: 600;
   margin: 0 0 8px;
 }
-.leaderboard-sharing p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  max-width: 340px;
-  margin: 0;
-}
-.leaderboard-sharing-controls {
-  min-width: 0;
-  min-height: 156px;
-}
-.leaderboard-sharing-controls label {
+.leaderboard-sharing label {
   display: flex;
   gap: 9px;
-  align-items: flex-start;
-  margin: 0 0 12px;
-  font-size: 12px;
+  align-items: center;
+  margin: 0;
   cursor: pointer;
 }
-.leaderboard-sharing-controls input {
+.leaderboard-sharing input {
   appearance: auto;
   accent-color: var(--accent);
   width: 14px;
   height: 14px;
   flex: 0 0 14px;
   padding: 0;
-  margin: 2px 0 0;
+  margin: 0;
 }
-.leaderboard-sharing-controls input:disabled + span {
+.leaderboard-sharing input:disabled + span {
   color: var(--subtle);
-}
-.leaderboard-sharing-controls .leaderboard-profile-hint {
-  margin-bottom: 12px;
 }
 .leaderboard-link {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.leaderboard-sharing-controls .leaderboard-notice {
-  min-height: 36px;
-  font-size: 11px;
+.leaderboard-sharing .leaderboard-notice {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.leaderboard-retry {
+  margin: 0 0 0 8px;
+  padding: 2px 8px;
+  font-size: 12px;
 }
 .leaderboard-board {
   position: relative;
@@ -302,14 +298,11 @@
   width: 56px;
 }
 .leaderboard-preference-skeleton {
-  height: 63px;
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-top: 4px;
+  gap: 24px;
 }
 .leaderboard-preference-skeleton .leaderboard-placeholder {
-  width: 210px;
+  width: 170px;
 }
 @keyframes leaderboard-pulse {
   from {
@@ -332,12 +325,10 @@
     font-size: 28px;
   }
   .leaderboard-sharing {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    min-height: 252px;
+    min-height: 96px;
   }
-  .leaderboard-sharing-controls {
-    min-height: 176px;
+  .leaderboard-sharing .leaderboard-notice {
+    margin-left: 0;
   }
   .leaderboard-toolbar {
     align-items: flex-start;
@@ -408,12 +399,6 @@
   }
 }
 
-.leaderboard-sharing-controls .leaderboard-refresh {
-  font-size: 11px;
-  padding: 0;
-  margin: 0 0 8px;
-  color: var(--muted);
-}
 .leaderboard-page > footer {
   display: flex;
   justify-content: space-between;

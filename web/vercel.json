@@ -1,9 +1,3 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/review",
-      "schedule": "*/15 * * * *"
-    }
-  ],
   "fluid": true
 }
