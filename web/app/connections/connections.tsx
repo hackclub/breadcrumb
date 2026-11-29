@@ -102,13 +102,43 @@ export function Connections() {
     sorted = connections && [...connections].sort(recent),
     devices = sorted?.filter(isDevice) ?? null,
     apps = sorted?.filter((c) => !isDevice(c)) ?? null;
-  function connectionList(list: Connection[] | null, empty: string) {
+  function connectionList(list: Connection[] | null, empty: string, expected: "row" | "line") {
     if (list === null)
       return failed ? (
         <p>Connections couldn’t be loaded.</p>
+      ) : expected === "row" ? (
+        // Most people have one device: the placeholder lays out exactly like one row.
+        <div
+          className="flex items-start justify-between gap-4 border-t border-line py-3.5 narrow:flex-wrap"
+          aria-hidden="true"
+        >
+          <div className="min-w-0">
+            <h3 className="m-0 text-[15px] font-medium">
+              <span className="skeleton text-transparent">Breadcrumb laptop</span>
+            </h3>
+            <p className="mt-1 mb-0 flex flex-wrap gap-x-3.5 gap-y-1">
+              {/* Typical labels; the first leaves room for the online dot. */}
+              {["Online", "macOS · Apple silicon", "v0.2.14"].map((text, index) => (
+                <span
+                  key={text}
+                  className={`skeleton text-transparent ${index ? "" : "pl-[13px]"}`}
+                >
+                  {text}
+                </span>
+              ))}
+            </p>
+            <p className="mt-1.5 mb-0 text-[13px]">
+              <span className="skeleton text-transparent">3 permissions</span>
+            </p>
+          </div>
+          <button className="quiet invisible shrink-0" tabIndex={-1} disabled>
+            Disconnect
+          </button>
+        </div>
       ) : (
-        // `skeleton` is inline-block; `!` makes `block` win regardless of utility order.
-        <div className="skeleton block! h-[110px]" />
+        <p aria-hidden="true">
+          <span className="skeleton text-transparent">No apps connected yet.</span>
+        </p>
       );
     if (!list.length) return <p>{empty}</p>;
     return list.map((app) => {
@@ -164,7 +194,7 @@ export function Connections() {
       <section className={panel}>
         <h2 className={heading}>Devices</h2>
         <p>Computers running Breadcrumb Desktop. Each device keeps one connection.</p>
-        {connectionList(devices, "No devices connected yet.")}
+        {connectionList(devices, "No devices connected yet.", "row")}
       </section>
       <section className={panel}>
         <h2 className={heading}>Connected apps</h2>
@@ -172,7 +202,7 @@ export function Connections() {
           Disconnecting stops API and MCP access immediately. App names are supplied by their
           developers.
         </p>
-        {connectionList(apps, "No apps connected yet.")}
+        {connectionList(apps, "No apps connected yet.", "line")}
       </section>
       <section className={panel}>
         <h2 className={heading}>Screenshots</h2>

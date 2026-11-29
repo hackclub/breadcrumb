@@ -184,7 +184,7 @@ test("Gravatar is opt-in, fixed-host proxied and metadata stripped without expos
   expect(response.headers.get("cache-control")).toBe("no-store");
   expect(response.headers.get("content-type")).toBe("image/webp");
   expect((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).format).toBe("webp");
-  const projection = publicProfile(f.get(), appSeed)!;
+  const projection = publicProfile(f.get())!;
   expect(projection.avatarURL).toStartWith("/api/profiles/");
   expect(JSON.stringify(projection)).not.toContain(hash);
   expect(JSON.stringify(projection)).not.toContain("gravatar.com");
@@ -233,7 +233,7 @@ test("avatar mode cannot forge an upload and profile links reject remote-code/cr
   expect(profileLink("")).toBe("");
   const digest = createHash("sha256").update("synthetic@example.com").digest("hex");
   expect(profilePatch({ avatarMode: "gravatar" }, appSeed)).toEqual({ avatarMode: "gravatar" });
-  expect(
-    JSON.stringify(publicProfile({ ...sample, avatarMode: "gravatar" }, appSeed)),
-  ).not.toContain(digest);
+  expect(JSON.stringify(publicProfile({ ...sample, avatarMode: "gravatar" }))).not.toContain(
+    digest,
+  );
 });

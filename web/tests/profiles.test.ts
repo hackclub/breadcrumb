@@ -72,11 +72,12 @@ test("username validation normalizes case, blocks protected names and rejects pa
   );
 });
 test("private profiles and disabled app sharing cannot leak through the public projection", () => {
-  expect(publicProfile({ ...sample, visibility: "private", shareApps: true }, appSeed)).toBeNull();
-  const minimal = publicProfile(
-    { ...sample, email: "secret@example.com", owner_id: "secret" } as Profile,
-    appSeed,
-  )!;
+  expect(publicProfile({ ...sample, visibility: "private", shareApps: true })).toBeNull();
+  const minimal = publicProfile({
+    ...sample,
+    email: "secret@example.com",
+    owner_id: "secret",
+  } as Profile)!;
   expect(Object.keys(minimal).sort()).toEqual([
     "bio",
     "displayName",
@@ -84,8 +85,8 @@ test("private profiles and disabled app sharing cannot leak through the public p
     "username",
     "websiteUrl",
   ]);
-  const shared = publicProfile({ ...sample, shareApps: true }, appSeed)!;
-  expect(shared.apps?.map((app) => app.id)).toEqual(sample.apps);
+  const shared = publicProfile({ ...sample, shareApps: true })!;
+  expect("apps" in shared).toBe(false);
   expect("visibility" in shared).toBe(false);
 });
 test("profile endpoints take ownership from verified Better Auth identity and reject ownership injection", async () => {
@@ -115,13 +116,11 @@ test("profile writes enforce origin, body bounds and immediate no-store privacy 
   expect(await hidden.json()).toEqual(await absent.json());
   expect(hidden.headers.get("cache-control")).toBe("no-store");
 });
-test("public app projection includes only selected catalog entries and request throttles stay generic", async () => {
+test("the old hand-picked app list stays private and request throttles stay generic", async () => {
   const f = fixture();
   await f.api.handle(f.request({ shareApps: true, apps: [appSeed[0].id] }), "owner");
   const result = await f.api.handle(f.request(), "public", sample.username);
-  expect((await result.json()).profile.apps.map((app: { id: string }) => app.id)).toEqual([
-    appSeed[0].id,
-  ]);
+  expect("apps" in (await result.json()).profile).toBe(false);
   f.repo.limit = async () => {
     throw new ProfileError(429, "Too many profile requests. Try again in a minute.");
   };

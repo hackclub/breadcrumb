@@ -135,18 +135,44 @@ test("the desktop app can tell which clip screenshots were deleted on the web", 
   const asked = [1, 2, 3].map((n) => ({ id: id(n), date: n * 100 }));
   const kept = async () => (await (await status(asked)).json()).kept.sort();
   assert.deepEqual(await kept(), [id(1), id(2)]);
-  await screenshots.remove("owner", identity.id, [id(1)]);
-  assert.deepEqual(await kept(), [id(2)]);
   // Screenshots synced before the index are still found until the scan finishes.
-  await store.remove((await store.list(`screenshot-index/${identity.id}/`)).keys[0]);
+  const entries = (await store.list(`screenshot-index/${identity.id}/`)).keys;
+  await store.remove(entries[0]);
+  assert.deepEqual(await kept(), [id(1), id(2)]);
+  // Deleting waits for the scan, which could still find pixels shared with older captures.
+  await assert.rejects(screenshots.remove("owner", identity.id, [id(1)]), /still being found/);
+  await screenshots.reindex(identity.id);
+  await screenshots.remove("owner", identity.id, [id(1)]);
   assert.deepEqual(await kept(), [id(2)]);
   await screenshots.remove("owner", identity.id, [id(2)]);
   assert.deepEqual(await kept(), []);
   // Once the scan is done, the index alone answers.
   await ingest(capture(2, 200, image));
-  await screenshots.reindex(identity.id);
+  assert.deepEqual(await kept(), [id(2)]);
   await store.remove((await store.list(`screenshot-index/${identity.id}/`)).keys[0]);
   assert.deepEqual(await kept(), []);
   assert.equal((await status([{ id: "../x", date: 1 }])).status, 400);
   assert.equal((await status(Array.from({ length: 101 }, () => asked[0]))).status, 400);
+});
+
+test("stale index entries can be deleted, far-future dates still list, and shares match any ID case", async () => {
+  const { store, screenshots, ingest } = fixture();
+  await ingest(capture(1, 100, image));
+  // A date past 2286 used to make a key that sorted first and broke the whole list.
+  await ingest(capture(2, 9_500_000_000, image));
+  await screenshots.reindex(identity.id);
+  const listed = await screenshots.list(identity.id);
+  assert.deepEqual(listed.entries.map((entry) => entry.id).sort(), [id(1), id(2)]);
+  // A scan racing a delete can leave an index entry for a capture without a screenshot.
+  await screenshots.remove("owner", identity.id, [id(1)]);
+  await store.create(
+    `screenshot-index/${identity.id}/${String(9_999_999_999 - (100 + 978307200)).padStart(10, "0")}-${id(1)}`,
+    new Uint8Array(),
+  );
+  assert.equal((await screenshots.list(identity.id)).entries.length, 2);
+  await screenshots.remove("owner", identity.id, [id(1)]);
+  assert.deepEqual(
+    (await screenshots.list(identity.id)).entries.map((entry) => entry.id),
+    [id(2)],
+  );
 });

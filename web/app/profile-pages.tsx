@@ -513,7 +513,7 @@ export function ProfileSettings({
                 <option value="gravatar">Gravatar (opt in)</option>
                 <option value="upload">Upload an image</option>
               </select>
-              <div className="mt-2 flex gap-[7px] max-[480px]:gap-[3px]">
+              <div className="mt-2 flex flex-wrap gap-[7px] max-[480px]:gap-[3px]">
                 <button
                   type="button"
                   className={`quiet ${avatarAction}`}

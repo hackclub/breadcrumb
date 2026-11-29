@@ -327,11 +327,24 @@ func (e *engine) syncOnce() bool {
 			break
 		}
 	}
+	var kept map[string]bool
 	for key, captureID := range e.syncScreenshots {
-		if len(jobs) >= syncConcurrency(c) {
-			break
+		if !e.syncSent[key] {
+			// A job waits for its capture, unless the capture was deleted before it synced.
+			if kept == nil {
+				kept = map[string]bool{}
+				for _, row := range e.lib.Index.Observations {
+					kept[row.ID()] = true
+				}
+			}
+			if !kept[captureID] {
+				_ = os.Remove(filepath.Join(profile, "screenshots", key+".json"))
+				delete(e.syncScreenshots, key)
+				delete(e.syncFailures, screenshotKey(key))
+			}
+			continue
 		}
-		if !e.syncSent[key] || time.Now().Before(e.syncFailures[screenshotKey(key)].Retry) {
+		if len(jobs) >= syncConcurrency(c) || time.Now().Before(e.syncFailures[screenshotKey(key)].Retry) {
 			continue
 		}
 		capture, err := e.screenshotPayload(captureID)
@@ -395,6 +408,48 @@ func (e *engine) syncOnce() bool {
 
 func screenshotKey(key string) string { return "screenshot:" + key }
 
+// dropClipScreenshots withdraws a deleted clip's screenshot uploads, in every sync profile,
+// except frames another clip still being uploaded covers. Called with the engine locked.
+func (e *engine) dropClipScreenshots(frameIDs []string) error {
+	keep := map[string]bool{}
+	for _, clip := range e.lib.Index.Clips {
+		if clip.UploadScreenshots {
+			for _, id := range clip.FrameIDs {
+				keep[id] = true
+			}
+		}
+	}
+	profiles, err := os.ReadDir(filepath.Join(e.lib.Dir, "sync"))
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	inFlight := false
+	for _, id := range frameIDs {
+		if keep[id] {
+			continue
+		}
+		key := digestString(id)
+		for _, profile := range profiles {
+			if err := os.Remove(filepath.Join(e.lib.Dir, "sync", profile.Name(), "screenshots", key+".json")); err != nil && !os.IsNotExist(err) {
+				return err
+			}
+		}
+		delete(e.syncScreenshots, key)
+		delete(e.syncFailures, screenshotKey(key))
+		if _, ok := e.syncTransfers[screenshotKey(key)]; ok {
+			inFlight = true
+		}
+	}
+	if inFlight && e.syncCancel != nil {
+		// Uploads share one batch; the rest of it retries on the next pass.
+		e.syncCancel()
+	}
+	return nil
+}
+
 func (e *engine) finishScreenshot(ctx context.Context, c credentials, profile, key string, stats uploadStats, err error) {
 	var remote *apiError
 	if errors.As(err, &remote) && remote.Status == 409 && strings.Contains(remote.Message, "different data") {
@@ -429,15 +484,29 @@ func (e *engine) finishScreenshot(ctx context.Context, c credentials, profile, k
 			e.syncImages[stats.ImageRef] = true
 		}
 		e.syncLast = time.Now().UTC().Format(time.RFC3339)
+		if len(e.syncFailures) == 0 {
+			e.syncError = ""
+		}
 		return
 	}
 	if ctx.Err() != nil || e.credentials.Token != c.Token || !e.credentials.AutoSync || e.credentials.SyncPaused {
+		return
+	}
+	if errors.As(err, &remote) && (remote.Status == 401 || remote.Status == 403) {
+		e.credentials.AutoSync = false
+		e.syncError = "Your connection expired or was revoked. Sign in again to resume syncing."
+		_ = writePrivate(filepath.Join(e.lib.Dir, "connection.json"), e.credentials)
+		if e.syncCancel != nil {
+			e.syncCancel()
+		}
 		return
 	}
 	retry := time.Now().Add(time.Minute)
 	if errors.As(err, &remote) && (remote.Status == 400 || remote.Status == 409 || remote.Status == 413) {
 		retry = time.Now().Add(10 * time.Minute)
 		e.syncError = "A screenshot could not be uploaded: " + remote.Error()
+	} else {
+		e.syncError = "A screenshot upload was interrupted. Retrying automatically."
 	}
 	e.syncFailures[screenshotKey(key)] = syncFailure{err.Error(), retry}
 }

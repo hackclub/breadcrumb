@@ -5,6 +5,9 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -89,5 +92,81 @@ func TestClipShowsLocalOnlyOnceItsScreenshotsAreDeletedOnTheWeb(t *testing.T) {
 	// It can be uploaded again.
 	if clip, err = e.lib.MarkClipUpload(id); err != nil || !clip.UploadScreenshots {
 		t.Fatal(err)
+	}
+}
+
+func TestWithdrawnClipScreenshotsNeverUpload(t *testing.T) {
+	screenshots, status := 0, 200
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var capture queuedCapture
+		json.NewDecoder(r.Body).Decode(&capture)
+		if len(capture.Payload.JPEG) > 0 || capture.Payload.JPEGRef != "" {
+			screenshots++
+			if status != 200 {
+				w.WriteHeader(status)
+				return
+			}
+		}
+		io.WriteString(w, `{"ok":true}`)
+	}))
+	defer server.Close()
+	e := syncFixture(t, server.URL)
+	save := func(name string) library.Clip {
+		id, err := e.lib.Save(uuid(), name, 0, library.Timestamp(time.Now().Add(time.Minute)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		clip, _ := e.lib.MarkClipUpload(id)
+		if err = e.queueClipScreenshots(clip); err != nil {
+			t.Fatal(err)
+		}
+		return clip
+	}
+	// Deleting a clip before its captures sync withdraws its screenshots.
+	clip := save("Deleted clip")
+	if _, err := e.dispatch("deleteClip", json.RawMessage(`{"id":"`+clip.ID+`"}`)); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 4; i++ {
+		e.syncOnce()
+	}
+	files, _ := os.ReadDir(filepath.Join(e.syncProfile, "screenshots"))
+	if screenshots != 0 || len(e.syncScreenshots) != 0 || len(files) != 0 {
+		t.Fatalf("deleted clip still uploads: sent=%d queued=%d files=%d", screenshots, len(e.syncScreenshots), len(files))
+	}
+	// A frame shared with another uploading clip stays queued.
+	first, second := save("First"), save("Second")
+	e.dispatch("deleteClip", json.RawMessage(`{"id":"`+first.ID+`"}`))
+	if len(e.syncScreenshots) != len(second.FrameIDs) {
+		t.Fatalf("shared frames were withdrawn: %d", len(e.syncScreenshots))
+	}
+	// A revoked connection stops screenshot retries and asks the person to sign in.
+	status = 401
+	for i := 0; i < 4 && e.credentials.AutoSync; i++ {
+		e.syncOnce()
+	}
+	if e.credentials.AutoSync || !strings.Contains(e.syncError, "Sign in again") {
+		t.Fatalf("revoked screenshot upload kept retrying: %q", e.syncError)
+	}
+}
+
+func TestScreenshotJobsForDeletedCapturesAreDropped(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"ok":true}`)
+	}))
+	defer server.Close()
+	e := syncFixture(t, server.URL)
+	e.credentials.SyncPaused = true
+	id, _ := e.lib.Save(uuid(), "Clip", 0, library.Timestamp(time.Now().Add(time.Minute)))
+	clip, _ := e.lib.MarkClipUpload(id)
+	e.queueClipScreenshots(clip)
+	// The captures are deleted before they ever sync.
+	if err := e.lib.DeleteSince(0); err != nil {
+		t.Fatal(err)
+	}
+	e.credentials.SyncPaused = false
+	e.syncOnce()
+	if len(e.syncScreenshots) != 0 || e.syncState()["screenshotsPending"] != 0 {
+		t.Fatalf("screenshot jobs wait forever for deleted captures: %d", len(e.syncScreenshots))
 	}
 }

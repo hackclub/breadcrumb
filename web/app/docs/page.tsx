@@ -9,7 +9,8 @@ export default async function Docs() {
   return (
     <main className="portal">
       <SiteHeader signedIn={await serverSignedIn()} />
-      <article style={{ maxWidth: 760, margin: "48px auto", lineHeight: 1.8 }}>
+      {/* w-full keeps the article inside narrow screens; long code breaks and the example scrolls. */}
+      <article className="mx-auto my-12 w-full max-w-[760px] leading-[1.8] [&_code]:[overflow-wrap:anywhere]">
         <h1>Your data, connected</h1>
         <p>
           Give an app or agent read access to your own time history. Approve its requested
@@ -86,22 +87,20 @@ export default async function Docs() {
           browser-only sharing operations. Discover the API through the{" "}
           <a href="/.well-known/api-catalog">RFC 9727 API catalog</a>.
         </p>
-        <pre
-          style={{ overflowX: "auto", padding: 16, background: "var(--surface)", borderRadius: 8 }}
-        >
+        <pre className="max-w-full overflow-x-auto rounded-lg bg-surface p-4">
           {
             'curl "$BREADCRUMB_URL/api/v1/activity?from=2026-11-01&to=2026-11-07&timeZone=UTC" \\\n  -H "Authorization: Bearer $ACCESS_TOKEN"'
           }
         </pre>
         <p>
           Dates are inclusive. Follow <code>nextCursor</code> without changing the range or time
-          zone. Activity pages contain at most 31 days; screenshot lists contain 20 captures in
-          capture-ID order.
+          zone. Activity pages contain at most 31 days. Screenshot lists are newest first, 20 per
+          page by default, and only include screenshots uploaded from saved clips.
         </p>
         <h2>Errors & limits</h2>
         <p>
           Errors use RFC 9457 <code>application/problem+json</code> with a stable <code>code</code>{" "}
-          and a concrete <code>resolution</code>. Authenticated access allows120 requests per
+          and a concrete <code>resolution</code>. Authenticated access allows 120 requests per
           user/client per minute, shared between REST or MCP operations. Responses advertise{" "}
           <code>RateLimit-Policy</code> and <code>RateLimit</code>; honor <code>Retry-After</code>{" "}
           on 429. Screenshot image responses are private and never cacheable.
@@ -113,9 +112,8 @@ export default async function Docs() {
         </p>
         <p>
           The leaderboard shows observed time for public profiles by default; opt out on the{" "}
-          <a href="/leaderboard">leaderboard</a> or make your profile private. Actual app usage is
-          hidden unless separately enabled. Curated profile app lists do not authorize activity
-          sharing.
+          <a href="/leaderboard">leaderboard</a> or make your profile private. Top apps are hidden
+          unless separately enabled.
         </p>
         <p>
           Observed time estimates sampled coverage, counts overlap once, and excludes long gaps. It

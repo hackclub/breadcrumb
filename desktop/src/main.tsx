@@ -560,13 +560,16 @@ function App() {
                       disabled={busy || !name || !rangeStart || !rangeEnd}
                       onClick={() =>
                         action(
-                          () =>
-                            engine("save", {
+                          async () => {
+                            await engine("save", {
                               name,
                               start: timestamp(new Date(rangeStart)),
                               end: timestamp(new Date(rangeEnd)),
                               uploadScreenshots: canUpload && uploadClip,
-                            }),
+                            });
+                            // Each clip is local-only unless the person opts in again.
+                            setUploadClip(false);
+                          },
                           canUpload && uploadClip
                             ? "Clip saved. Its screenshots will upload after its captures sync."
                             : "Clip saved on this computer.",

@@ -9,12 +9,18 @@ const quiet =
 const danger =
   "rounded-full border border-line bg-transparent px-3.5 py-1.5 text-[13px] font-medium text-danger hover:bg-surface disabled:opacity-40";
 
-async function call(path: string, method = "GET", body?: unknown) {
+async function call(path: string, method = "GET", body?: unknown, retries = 2): Promise<any> {
   const response = await fetch("/api/v1/" + path, {
     method,
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  if (response.status === 429 && retries > 0) {
+    // Long scans can reach the request limit; wait it out instead of stopping.
+    const wait = Math.min(Number(response.headers.get("Retry-After")) || 5, 60);
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000));
+    return call(path, method, body, retries - 1);
+  }
   const result = await response.json().catch(() => ({}));
   if (!response.ok)
     throw Error(
@@ -192,7 +198,11 @@ export function ScreenshotLibrary() {
             <button className={quiet} disabled={busy} onClick={() => setSelected(new Set())}>
               Clear selection
             </button>
-            <button className={danger} disabled={busy} onClick={() => void remove([...selected])}>
+            <button
+              className={danger}
+              disabled={busy || scanned !== null}
+              onClick={() => void remove([...selected])}
+            >
               Delete selected
             </button>
           </>
@@ -266,7 +276,7 @@ export function ScreenshotLibrary() {
                       <div className="flex items-center justify-between gap-2 px-2.5 py-2 text-xs text-secondary">
                         <span>{time(shot.date)}</span>
                         {shares?.some((share) => share.captureId === shot.id) && (
-                          <span className="text-crumb">Shared</span>
+                          <span className="text-crumb-strong">Shared</span>
                         )}
                       </div>
                       <label className="absolute top-2 left-2 flex size-7 cursor-pointer items-center justify-center rounded-full bg-bg/80">

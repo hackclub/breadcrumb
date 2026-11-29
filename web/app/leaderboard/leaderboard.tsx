@@ -158,8 +158,10 @@ export function Leaderboard() {
   }, []);
 
   useEffect(() => () => refreshController.current?.abort(), []);
-  async function refreshSharedTime() {
+  /** Rebuilds shared time from the start; "Try again" resumes where a failed run stopped. */
+  async function refreshSharedTime(resume = false) {
     refreshController.current?.abort();
+    if (!resume) refreshCursor.current = "";
     const controller = new AbortController();
     refreshController.current = controller;
     setIndexing(true);
@@ -219,9 +221,15 @@ export function Leaderboard() {
       setRefresh((value) => value + 1);
       if (value.enabled && (!preferences?.enabled || (value.shareApps && !preferences?.shareApps)))
         void refreshSharedTime();
-    } catch {
+    } catch (caught) {
       setPreferences(before);
-      setNotice("Could not save. Please try again.");
+      // Show the server's reason when it gave one, such as a missing public profile.
+      const reason = caught instanceof Error ? caught.message : "";
+      setNotice(
+        reason && !reason.startsWith("Could not load")
+          ? reason
+          : "Could not save. Please try again.",
+      );
     } finally {
       setSaving(false);
     }
@@ -243,7 +251,10 @@ export function Leaderboard() {
         aria-busy={preferenceState === "loading" || saving}
       >
         {preferenceState === "loading" ? (
-          <div className="flex gap-6" aria-label="Loading sharing preferences">
+          <div
+            className="flex min-w-0 flex-wrap gap-x-6 gap-y-2.5"
+            aria-label="Loading sharing preferences"
+          >
             <Placeholder width="w-[170px]" />
             <Placeholder width="w-[170px]" />
           </div>
@@ -298,7 +309,7 @@ export function Leaderboard() {
           {refreshFailed && !indexing && (
             <button
               className={`${quiet} m-0 ml-2 px-2 py-0.5 text-[12px]`}
-              onClick={() => void refreshSharedTime()}
+              onClick={() => void refreshSharedTime(true)}
             >
               Try again
             </button>
