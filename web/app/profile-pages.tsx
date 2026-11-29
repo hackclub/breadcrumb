@@ -62,6 +62,16 @@ const empty = {
   githubUrl: "",
   websiteUrl: "",
 };
+// Repeated pieces of the profile pages.
+const pageHeading = "m-0 mb-[9px] text-[36px] leading-[1.1] font-semibold tracking-[-0.02em]",
+  section = "border-t border-line py-[26px]",
+  sectionHeading = "m-0 text-[15px] font-medium",
+  help = "mx-0 mt-[9px] mb-0 text-[11px] leading-[1.7] text-muted",
+  optional = "muted ml-1 font-normal",
+  card = "public-profile-card rounded-2xl border border-line p-7 max-[480px]:p-[22px]",
+  avatarAction =
+    "m-0 px-2 py-[7px] text-[12px] whitespace-nowrap max-[480px]:px-[3px] max-[480px]:text-[11px]",
+  publicNote = "mx-0 my-[18px] text-[11px] leading-[1.7] text-muted";
 const valid = (username: string) => /^[a-z0-9][a-z0-9_]{2,23}$/.test(username);
 
 function Avatar({ name, source }: { name: string; source?: string | null }) {
@@ -71,7 +81,7 @@ function Avatar({ name, source }: { name: string; source?: string | null }) {
     (source.startsWith("blob:") ||
       /^\/api\/profiles?(?:\/[a-z0-9_]+)?\/avatar(?:\?|$)/.test(source));
   return (
-    <span className="profile-avatar">
+    <span className="profile-avatar relative inline-flex size-[72px] flex-[0_0_72px] items-center justify-center overflow-hidden rounded-full border border-line bg-raised text-[24px] font-medium text-secondary group-aria-busy/form:text-transparent">
       <svg
         className="profile-avatar-fallback"
         width="32"
@@ -87,6 +97,7 @@ function Avatar({ name, source }: { name: string; source?: string | null }) {
       </svg>
       {safe && source !== failed && (
         <img
+          className="absolute inset-0 size-full rounded-[inherit] object-cover"
           src={source!}
           width="72"
           height="72"
@@ -116,10 +127,11 @@ function ProfileLink({ url, kind }: { url?: string; kind: "github" | "website" }
       href={href.href}
       target="_blank"
       rel="noopener noreferrer"
-      className="profile-external-link"
+      className="inline-flex max-w-full items-center gap-[7px] rounded-md border border-line px-2.5 py-[7px] text-[12px] text-secondary hover:bg-[var(--hover)] hover:text-ink"
       aria-label={`${kind === "github" ? "GitHub profile" : "Personal website"} (opens in a new tab)`}
     >
       <svg
+        className="shrink-0"
         width="16"
         height="16"
         viewBox="0 0 24 24"
@@ -142,8 +154,10 @@ function ProfileLink({ url, kind }: { url?: string; kind: "github" | "website" }
           </>
         )}
       </svg>
-      <span>{kind === "github" ? "GitHub" : href.hostname}</span>
-      <span aria-hidden="true">↗</span>
+      <span className="truncate">{kind === "github" ? "GitHub" : href.hostname}</span>
+      <span className="shrink-0" aria-hidden="true">
+        ↗
+      </span>
     </a>
   );
 }
@@ -379,14 +393,20 @@ export function ProfileSettings({
     }
   }
   const editor = (
-    <form onSubmit={save} aria-busy={loading} className="profile-form">
-      <fieldset disabled={loading || busy || uploading || (failed && !profile && !draft.username)}>
-        <section className="profile-section">
-          <h2>Your name</h2>
+    <form onSubmit={save} aria-busy={loading} className="profile-form group/form">
+      <fieldset
+        className="m-0 min-w-0 border-0 p-0"
+        disabled={loading || busy || uploading || (failed && !profile && !draft.username)}
+      >
+        <section className={section}>
+          <h2 className={sectionHeading}>Your name</h2>
           <label htmlFor="profile-username">Username</label>
-          <div className="username-field">
-            <span aria-hidden="true">@</span>
+          <div className="flex items-center rounded-md border border-line bg-surface pl-3">
+            <span className="text-muted" aria-hidden="true">
+              @
+            </span>
             <input
+              className="border-0 bg-transparent"
               id="profile-username"
               name="username"
               autoComplete="username"
@@ -407,14 +427,20 @@ export function ProfileSettings({
               placeholder={loading ? "Loading…" : "your_name"}
             />
           </div>
-          <p id="username-help" className="profile-help">
+          <p id="username-help" className={`${help} h-14 overflow-auto`}>
             {profile
               ? "Reserved to this account. Your username cannot be changed."
               : "3–24 lowercase letters, numbers, or underscores, starting with a letter or number. Reservations stay with your account."}
           </p>
           <p
             id="username-status"
-            className={`profile-availability ${availability.state}`}
+            className={`mx-0 mt-[7px] mb-0 min-h-5 text-[11px] [&>a]:underline [&>a]:underline-offset-3 ${
+              availability.state === "available"
+                ? "text-positive"
+                : availability.state === "taken" || availability.state === "invalid"
+                  ? "text-danger"
+                  : "text-muted"
+            }`}
             role="status"
           >
             {loading ? (
@@ -426,7 +452,7 @@ export function ProfileSettings({
             )}
           </p>
           <label htmlFor="profile-name">
-            Display name <span className="muted">optional</span>
+            Display name <span className={optional}>optional</span>
           </label>
           <input
             id="profile-name"
@@ -438,9 +464,10 @@ export function ProfileSettings({
             placeholder="What should people call you?"
           />
           <label htmlFor="profile-bio">
-            A little about you <span className="muted">optional</span>
+            A little about you <span className={optional}>optional</span>
           </label>
           <textarea
+            className="min-h-[88px] w-full resize-y rounded-md border border-line bg-surface px-[11px] py-2.5 [font:inherit] text-ink focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-accent"
             id="profile-bio"
             name="bio"
             maxLength={280}
@@ -450,9 +477,9 @@ export function ProfileSettings({
             placeholder="What are you making or exploring?"
           />
         </section>
-        <section className="profile-section">
-          <h2>Profile picture</h2>
-          <div className="profile-avatar-editor">
+        <section className={section}>
+          <h2 className={sectionHeading}>Profile picture</h2>
+          <div className="mt-[18px] flex items-center gap-[18px]">
             <Avatar
               name={draft.displayName || draft.username}
               source={
@@ -463,11 +490,12 @@ export function ProfileSettings({
                     : null
               }
             />
-            <div className="profile-avatar-controls">
+            <div className="min-w-0 flex-1">
               <label htmlFor="profile-avatar-mode" className="sr-only">
                 Profile picture source
               </label>
               <select
+                className="w-full py-[9px] pr-[30px] pl-[13px] text-[13px]"
                 id="profile-avatar-mode"
                 value={draft.avatarMode}
                 disabled={!profile}
@@ -485,10 +513,10 @@ export function ProfileSettings({
                 <option value="gravatar">Gravatar (opt in)</option>
                 <option value="upload">Upload an image</option>
               </select>
-              <div className="profile-avatar-actions">
+              <div className="mt-2 flex gap-[7px] max-[480px]:gap-[3px]">
                 <button
                   type="button"
-                  className="quiet"
+                  className={`quiet ${avatarAction}`}
                   disabled={!profile || draft.avatarMode !== "upload"}
                   onClick={() => fileInput.current?.click()}
                 >
@@ -496,7 +524,7 @@ export function ProfileSettings({
                 </button>
                 <button
                   type="button"
-                  className="quiet"
+                  className={`quiet ${avatarAction}`}
                   disabled={!profile || profile.avatarMode === "none"}
                   onClick={() => void removeAvatar()}
                 >
@@ -519,12 +547,12 @@ export function ProfileSettings({
               />
             </div>
           </div>
-          <p className="profile-help">
+          <p className={help}>
             JPG, PNG, or WebP up to 2 MiB, saved as soon as you choose it. Gravatar sees a hash of
             your email only if you pick it. Your email is never shown.
           </p>
           <div
-            className="profile-upload-track"
+            className="mt-3.5 h-[3px] overflow-hidden rounded-[2px] bg-[var(--track)]"
             role={uploading ? "progressbar" : undefined}
             aria-label="Updating profile picture"
             aria-valuemin={uploading ? 0 : undefined}
@@ -533,10 +561,13 @@ export function ProfileSettings({
             aria-hidden={!uploading}
             style={{ visibility: uploading ? "visible" : "hidden" }}
           >
-            <span style={{ transform: `scaleX(${progress / 100})` }} />
+            <span
+              className="block size-full origin-left bg-accent [transition:transform_120ms_linear]"
+              style={{ transform: `scaleX(${progress / 100})` }}
+            />
           </div>
           <p
-            className={`profile-avatar-feedback ${avatarFailed ? "error" : ""}`}
+            className={`profile-avatar-feedback mx-0 mt-2 mb-0 h-[58px] overflow-auto text-[12px] leading-[1.6] ${avatarFailed ? "text-danger" : "text-muted"}`}
             role={avatarFailed ? "alert" : "status"}
           >
             {uploading
@@ -552,9 +583,9 @@ export function ProfileSettings({
                       : "\u00a0")}
           </p>
         </section>
-        <section className="profile-section">
-          <h2>Links</h2>
-          <p className="profile-help">Optional links appear only when your profile is public.</p>
+        <section className={section}>
+          <h2 className={sectionHeading}>Links</h2>
+          <p className={help}>Optional links appear only when your profile is public.</p>
           <label htmlFor="profile-github">GitHub</label>
           <input
             id="profile-github"
@@ -582,17 +613,18 @@ export function ProfileSettings({
             placeholder="https://example.com"
           />
         </section>
-        <section className="profile-section">
-          <label className="profile-switch">
+        <section className={section}>
+          <label className="my-[22px] flex items-center justify-between gap-5 text-[13px]">
             <span>
               Public profile
-              <small>
+              <small className="mt-1 block max-w-[440px] text-[11px] leading-[1.7] font-normal text-muted">
                 Shows your name, picture, bio, and links, plus the time and apps you share on the
                 leaderboard. Screenshots and window titles never appear. Turning it off keeps your
                 username.
               </small>
             </span>
             <input
+              className="m-0 size-4 shrink-0 accent-accent"
               type="checkbox"
               role="switch"
               checked={draft.visibility === "public"}
@@ -606,8 +638,9 @@ export function ProfileSettings({
           </label>
         </section>
       </fieldset>
-      <div className="profile-save-row">
+      <div className="profile-save-row flex items-center gap-[15px] border-t border-line pt-[23px] max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-2.5">
         <button
+          className="m-0 min-w-[150px]"
           disabled={
             loading ||
             busy ||
@@ -622,7 +655,7 @@ export function ProfileSettings({
         >
           {busy ? "Saving…" : profile ? "Save profile" : "Reserve username"}
         </button>
-        <span className="muted">
+        <span className="muted text-[11px] max-[480px]:min-h-[34px]">
           {profile ? "Save to apply changes." : "Choose your privacy settings before reserving."}
         </span>
       </div>
@@ -630,13 +663,13 @@ export function ProfileSettings({
   );
   return (
     <Shell signedIn={!unauthorized}>
-      <section className="profile-settings">
+      <section className="group mx-auto my-12 w-full max-w-[620px] flex-1 max-[480px]:my-8">
         {profile ? (
-          <div className="public-profile-card">
+          <div className={card}>
             {editing ? (
               <>
-                <div className="profile-page-heading">
-                  <h1>Edit profile</h1>
+                <div className="mb-7 flex items-start justify-between gap-5 max-[480px]:mb-5">
+                  <h1 className={pageHeading}>Edit profile</h1>
                   <button
                     type="button"
                     className="quiet"
@@ -662,7 +695,7 @@ export function ProfileSettings({
                 actions={
                   <button
                     type="button"
-                    className="quiet profile-edit-button"
+                    className="quiet profile-edit-button shrink-0 rounded-md border border-line bg-surface px-3 py-2"
                     onClick={() => {
                       setMessage("");
                       setEditing(true);
@@ -676,19 +709,21 @@ export function ProfileSettings({
           </div>
         ) : (
           <>
-            <div className="profile-page-heading">
+            <div className="mb-7 flex items-start justify-between gap-5 max-[480px]:mb-5">
               <div>
-                <h1>Your profile</h1>
-                <p className="muted">
+                <h1 className={pageHeading}>Your profile</h1>
+                <p className="m-0 max-w-[360px] text-[13px] text-muted">
                   A small place for your name and the tools you choose to share.
                 </p>
               </div>
             </div>
             {unauthorized ? (
-              <div className="profile-auth-card">
-                <h2>Make it yours</h2>
-                <p>Sign in to reserve a username and choose what appears on your profile.</p>
-                <a className="profile-button" href="/?next=/profile">
+              <div className="min-h-[400px] rounded-[14px] border border-line p-7">
+                <h2 className="text-[20px] font-medium">Make it yours</h2>
+                <p className="max-w-[370px] text-[13px] leading-[1.7] text-muted">
+                  Sign in to reserve a username and choose what appears on your profile.
+                </p>
+                <a className="button-link" href="/?next=/profile">
                   Sign in
                 </a>
               </div>
@@ -699,19 +734,19 @@ export function ProfileSettings({
         )}
         {(message || !profile || editing) && (
           <p
-            className={`profile-feedback ${failed ? "error" : ""}`}
+            className={`profile-feedback mx-0 mt-3 mb-0 h-[60px] overflow-auto text-[12px] leading-[1.7] group-has-[.profile-edit-button]:h-6 ${failed ? "text-danger" : "text-positive"}`}
             role={failed ? "alert" : "status"}
           >
             {message || "\u00a0"}
             {failed && !profile && !draft.username && (
-              <button type="button" className="quiet" onClick={() => setRetry(retry + 1)}>
+              <button type="button" className="quiet m-0 ml-2" onClick={() => setRetry(retry + 1)}>
                 Try again
               </button>
             )}
           </p>
         )}
         {profile && !editing && (
-          <p className="profile-public-note">
+          <p className={publicNote}>
             {profile.visibility === "private" ? (
               "Your profile is private. Only you can see it."
             ) : stats ? (
@@ -735,8 +770,8 @@ const weekday = (day: string, style: "narrow" | "long") =>
 function Stats({ stats, catalog }: { stats: ProfileStats; catalog: AppEntry[] }) {
   const peak = Math.max(1, ...stats.days.map((day) => day.seconds));
   return (
-    <section className="profile-stats" aria-label="Time">
-      <dl className="profile-totals">
+    <section className="profile-stats mt-6 border-t border-line pt-[22px]" aria-label="Time">
+      <dl className="profile-totals m-0 flex flex-wrap gap-x-10 gap-y-3 [&_dd]:m-0 [&_dd]:mt-1 [&_dd]:text-[28px] [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dd]:tabular-nums [&_dt]:text-[12px] [&_dt]:text-muted">
         <div>
           <dt>Last 7 days</dt>
           <dd>{duration(stats.weekSeconds)}</dd>
@@ -746,14 +781,22 @@ function Stats({ stats, catalog }: { stats: ProfileStats; catalog: AppEntry[] })
           <dd>{duration(stats.totalSeconds)}</dd>
         </div>
       </dl>
-      <ol className="profile-week" aria-label="Time each day">
+      <ol
+        className="profile-week m-0 mt-[22px] grid list-none grid-cols-[repeat(7,1fr)] gap-2 p-0"
+        aria-label="Time each day"
+      >
         {stats.days.map(({ day, seconds }) => (
           <li
             key={day}
+            className="flex flex-col items-center gap-[7px] text-[11px] text-muted"
             title={`${weekday(day, "long")}: ${duration(seconds)}`}
             style={{ "--h": seconds / peak } as CSSProperties}
           >
-            <i aria-hidden="true" />
+            {/* Bars are clipped rather than resized, so they never move the layout. */}
+            <i
+              className="relative block h-16 w-full rounded-[6px_6px_1px_1px] bg-[var(--track)] after:absolute after:inset-0 after:bg-crumb after:[clip-path:inset(calc((1_-_var(--h,0))_*_100%)_0_0_round_6px_6px_1px_1px)]"
+              aria-hidden="true"
+            />
             <span aria-hidden="true">{weekday(day, "narrow")}</span>
             <span className="sr-only">
               {weekday(day, "long")}: {duration(seconds)}
@@ -762,20 +805,25 @@ function Stats({ stats, catalog }: { stats: ProfileStats; catalog: AppEntry[] })
         ))}
       </ol>
       {stats.apps && (
-        <div className="public-apps">
-          <h2>Top apps</h2>
+        <div className="mt-6 border-t border-line pt-5">
+          <h2 className="m-0 mb-3.5 text-[13px] font-medium">Top apps</h2>
           {stats.apps.length ? (
-            <div className="public-app-list">
+            <div className="grid grid-cols-[1fr_1fr] content-start gap-2 max-[360px]:grid-cols-[1fr]">
               {stats.apps.map((app) => (
-                <div className="public-app" key={app.id ?? app.name}>
+                <div
+                  className="public-app flex min-h-[43px] min-w-0 items-center gap-2 rounded-md border border-line p-[9px] text-[12px] [&_.app-monogram]:shrink-0 [&_.catalog-app-icon]:shrink-0"
+                  key={app.id ?? app.name}
+                >
                   <AppIcon apps={catalog} name={app.name} id={app.id} />
-                  <span>{app.name}</span>
-                  <small>{duration(app.seconds)}</small>
+                  <span className="min-w-0 flex-1 truncate">{app.name}</span>
+                  <small className="shrink-0 text-muted tabular-nums">
+                    {duration(app.seconds)}
+                  </small>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="muted">No app time in the last 7 days.</p>
+            <p className="m-0 text-[12px] text-muted">No app time in the last 7 days.</p>
           )}
         </div>
       )}
@@ -795,19 +843,25 @@ function ProfileDetails({
 }) {
   return (
     <>
-      <div className="profile-card-heading">
-        <div className="profile-identity">
+      <div className="flex items-start justify-between gap-[18px] max-[600px]:flex-wrap">
+        <div className="flex min-w-0 flex-1 items-center gap-[18px] max-[600px]:basis-full">
           <Avatar name={profile.displayName || profile.username} source={profile.avatarURL} />
-          <div>
-            <h1>{profile.displayName || profile.username}</h1>
-            <p className="muted">@{profile.username}</p>
+          <div className="min-w-0">
+            <h1 className="m-0 mb-1.5 text-[32px] leading-[1.15] font-medium tracking-[-0.8px] wrap-anywhere max-[480px]:text-[24px]">
+              {profile.displayName || profile.username}
+            </h1>
+            <p className="m-0 text-[13px] wrap-anywhere text-muted">@{profile.username}</p>
           </div>
         </div>
         {actions}
       </div>
-      {profile.bio && <p className="profile-biography">{profile.bio}</p>}
+      {profile.bio && (
+        <p className="mx-0 mt-[22px] mb-0 text-[14px] leading-[1.75] wrap-anywhere whitespace-pre-wrap">
+          {profile.bio}
+        </p>
+      )}
       {(profile.githubUrl || profile.websiteUrl) && (
-        <nav className="profile-links" aria-label="Profile links">
+        <nav className="mt-[18px] flex flex-wrap gap-2.5" aria-label="Profile links">
           <ProfileLink url={profile.githubUrl} kind="github" />
           <ProfileLink url={profile.websiteUrl} kind="website" />
         </nav>
@@ -832,14 +886,16 @@ export function PublicProfile({
 }) {
   return (
     <Shell signedIn={signedIn}>
-      <section className="public-profile-page">
-        <div className="public-profile-card">
+      <section className="mx-auto my-16 w-full max-w-[620px] flex-1 max-[480px]:my-9">
+        <div className={card}>
           {profile ? (
             <ProfileDetails profile={profile} stats={stats} catalog={catalog} />
           ) : (
-            <div className="profile-unavailable">
-              <h1>{failed ? "Profile unavailable" : "Profile not found"}</h1>
-              <p className="muted">
+            <div className="flex min-h-[180px] flex-col items-start justify-center">
+              <h1 className="m-0 mb-2 text-[25px] font-medium">
+                {failed ? "Profile unavailable" : "Profile not found"}
+              </h1>
+              <p className="max-w-[350px] text-[13px] text-muted">
                 {failed
                   ? "We couldn’t load this profile. Please try again."
                   : "This profile is private or doesn’t exist."}
@@ -848,7 +904,7 @@ export function PublicProfile({
             </div>
           )}
         </div>
-        <p className="profile-public-note">Screenshots and window titles stay private.</p>
+        <p className={publicNote}>Screenshots and window titles stay private.</p>
       </section>
     </Shell>
   );

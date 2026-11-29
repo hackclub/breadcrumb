@@ -1,8 +1,11 @@
-/* Tailwind without Preflight: existing pages keep their own base styles. Layers are declared
-   first so every Tailwind utility beats the element defaults in style.css (@layer base). */
+/* Tailwind without Preflight: pages use their own element defaults (base.css). Layers are
+   declared first so every Tailwind utility beats those defaults and the shared classes below. */
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* Theme variables, shared with the desktop app. */
+@import "./themes.css";
+@import "./base.css" layer(base);
 
 /* The shared theme tokens (themes.css), so `bg-surface` or `text-muted` follow every theme. */
 @theme inline {
@@ -25,6 +28,32 @@
   --color-crumb-strong: var(--crumb-strong);
   --color-positive: var(--positive);
   --color-danger: var(--danger);
+}
+
+/* Shared classes used across pages (and by pages still on plain CSS). They sit in the components
+   layer: unlayered page CSS and Tailwind utilities both override them. */
+@layer components {
+  /* The page shell: header (site-header.tsx), content and footer. */
+  .portal {
+    @apply m-auto flex min-h-dvh max-w-[960px] flex-col px-8 max-[720px]:px-5;
+  }
+  .portal > footer {
+    @apply mt-3 flex border-t border-line pt-5 pb-7 text-[11px] text-subtle;
+  }
+  .muted {
+    @apply text-muted;
+  }
+  .small-note {
+    @apply mt-6 text-[11px] leading-[1.75] text-subtle;
+  }
+  /* A link styled as the primary button. */
+  .button-link {
+    @apply mt-[15px] inline-block rounded-full bg-accent px-4 py-[9px] text-[13px] font-semibold text-accent-ink;
+  }
+  /* The signed-in dashboard heading (portal.tsx wraps the dashboard in `.dashboard`). */
+  .dashboard h1 {
+    @apply m-0 mb-3 text-[36px] leading-[1.1] font-semibold tracking-[-0.02em];
+  }
 }
 
 /* Home page motion: the recorder's light, shutter flash, new frames and window changes. */
@@ -62,4 +91,34 @@
       transform: translateY(3cqw) scale(0.98);
     }
   }
+}
+
+/* Leaderboard and connections: the old 620px max-width breakpoint (inclusive, unlike `max-*`). */
+@custom-variant narrow (@media (max-width: 620px));
+/* Dashboards (time-dashboard.tsx, agent-usage-view.tsx), also used by profile and connection
+   placeholders: a pulsing loading skeleton. desktop/src/tailwind.css repeats this block. */
+@theme {
+  --animate-skeleton: skeleton-pulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+@utility skeleton {
+  display: inline-block;
+  border-radius: 4px;
+  background: var(--raised);
+  animation: var(--animate-skeleton);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@utility skeleton-caption {
+  width: 88px;
+  height: 10px;
+  vertical-align: middle;
 }

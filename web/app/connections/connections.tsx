@@ -43,6 +43,12 @@ function lastSeen(iso: string | null | undefined, now: number) {
           : new Date(iso).toLocaleDateString();
   return { online: false, label: "Last used " + when };
 }
+// `connections-panel` and `connection-row` are kept as hooks for the browser tests.
+const panel =
+  "connections-panel mb-5 rounded-[10px] border border-line p-[22px] narrow:p-4 [&_li]:text-[13px] [&_li]:text-muted [&_p]:text-[13px] [&_p]:text-muted";
+const online =
+  "text-ink before:mr-1.5 before:inline-block before:size-[7px] before:rounded-full before:bg-[#2f9e5b] before:align-[1px]";
+const heading = "mt-0 text-[18px] font-medium";
 const recent = (a: Connection, b: Connection) =>
   (b.lastUsed ? Date.parse(b.lastUsed) : 0) - (a.lastUsed ? Date.parse(a.lastUsed) : 0);
 async function call(path: string, method = "GET", body?: unknown) {
@@ -101,7 +107,8 @@ export function Connections() {
       return failed ? (
         <p>Connections couldn’t be loaded.</p>
       ) : (
-        <div className="skeleton connection-placeholder" />
+        // `skeleton` is inline-block; `!` makes `block` win regardless of utility order.
+        <div className="skeleton block! h-[110px]" />
       );
     if (!list.length) return <p>{empty}</p>;
     return list.map((app) => {
@@ -110,20 +117,23 @@ export function Connections() {
           ? [platformName(app.device.platform), app.device.version && "v" + app.device.version]
           : [isDevice(app) ? "Device name not reported" : null];
       return (
-        <article key={app.id} className="connection-row">
-          <div className="connection-main">
-            <h3>{app.device?.name ?? app.name}</h3>
-            <p className="connection-meta">
-              <span className={seen.online ? "connection-online" : undefined}>{seen.label}</span>
+        <article
+          key={app.id}
+          className="connection-row flex items-start justify-between gap-4 border-t border-line py-3.5 narrow:flex-wrap"
+        >
+          <div className="min-w-0">
+            <h3 className="m-0 text-[15px] font-medium">{app.device?.name ?? app.name}</h3>
+            <p className="mt-1 mb-0 flex flex-wrap gap-x-3.5 gap-y-1">
+              <span className={seen.online ? online : undefined}>{seen.label}</span>
               {details.filter(Boolean).map((detail) => (
                 <span key={detail as string}>{detail}</span>
               ))}
             </p>
-            <details className="connection-scopes">
-              <summary>
+            <details className="mt-1.5 text-[13px] text-muted">
+              <summary className="w-fit cursor-pointer">
                 {app.scopes.length} {app.scopes.length === 1 ? "permission" : "permissions"}
               </summary>
-              <ul>
+              <ul className="mt-1.5 mb-0 pl-[18px]">
                 {app.scopes.map((scope) => (
                   <li key={scope}>{permissionLabels[scope] ?? scope}</li>
                 ))}
@@ -131,7 +141,7 @@ export function Connections() {
             </details>
           </div>
           <button
-            className="quiet"
+            className="quiet shrink-0"
             disabled={busy}
             onClick={() =>
               void action(async () => {
@@ -148,24 +158,24 @@ export function Connections() {
   }
   return (
     <>
-      <p className="connections-status" role="status">
+      <p className="min-h-7 text-danger" role="status">
         {error}
       </p>
-      <section className="connections-panel">
-        <h2>Devices</h2>
+      <section className={panel}>
+        <h2 className={heading}>Devices</h2>
         <p>Computers running Breadcrumb Desktop. Each device keeps one connection.</p>
         {connectionList(devices, "No devices connected yet.")}
       </section>
-      <section className="connections-panel">
-        <h2>Connected apps</h2>
+      <section className={panel}>
+        <h2 className={heading}>Connected apps</h2>
         <p>
           Disconnecting stops API and MCP access immediately. App names are supplied by their
           developers.
         </p>
         {connectionList(apps, "No apps connected yet.")}
       </section>
-      <section className="connections-panel">
-        <h2>Screenshots</h2>
+      <section className={panel}>
+        <h2 className={heading}>Screenshots</h2>
         <p>
           View, share and delete the screenshots you uploaded from saved clips in the desktop app.
         </p>

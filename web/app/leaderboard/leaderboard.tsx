@@ -26,18 +26,50 @@ async function responseData(response: Response) {
     throw Error(body.detail || body.error || "Could not load this right now. Please try again.");
   return body;
 }
-function Placeholder({ className = "" }: { className?: string }) {
-  return <span className={`leaderboard-placeholder ${className}`} aria-hidden="true" />;
+// Below 620px rows grow and the apps drop under the name; see the `narrow` variant in tailwind.css.
+const pulse = "bg-raised animate-skeleton motion-reduce:animate-none";
+const avatar =
+  "relative flex-[0_0_36px] overflow-hidden rounded-[50%] border border-line bg-raised text-[12px] text-muted narrow:basis-[30px]";
+const row =
+  "grid grid-cols-[26px_minmax(0,1.2fr)_minmax(0,1fr)_90px] items-center gap-3.5 narrow:grid-cols-[20px_minmax(0,1fr)_70px] narrow:gap-2";
+const sharingText = "m-0 text-secondary";
+const link = "text-ink underline underline-offset-[3px]";
+const quiet = "bg-transparent text-muted hover:bg-surface hover:text-ink";
+const pageButton = `${quiet} px-2 py-[7px] text-[11px]`;
+const person = "flex min-w-0 items-center gap-[11px] narrow:gap-2";
+const names = "grid min-w-0 gap-[3px]";
+const privateApps = "text-[11px] text-subtle";
+// The child selectors outrank the icon's own size and margin classes.
+const appChip =
+  "inline-flex min-w-0 items-center gap-[5px] text-[11px] text-muted narrow:text-[10px] [&>:first-child]:m-0 [&>:first-child]:size-5 [&>:first-child]:flex-[0_0_20px] narrow:[&>:first-child]:size-4 narrow:[&>:first-child]:basis-4";
+/** A loading bar; `width` keeps each one the size of the text it stands in for. */
+function Placeholder({ width = "w-20" }: { width?: string }) {
+  return (
+    <span
+      className={`inline-block h-2.5 max-w-full rounded-[3px] ${pulse} ${width}`}
+      aria-hidden="true"
+    />
+  );
 }
 function Avatar({ entry }: { entry: Entry }) {
   const [failed, setFailed] = useState("");
   const source = entry.avatarURL;
   const safe = source && /^\/api\/profiles?(?:\/[a-z0-9_]+)?\/avatar(?:\?|$)/.test(source);
   return (
-    <span className="leaderboard-avatar" aria-hidden="true">
+    <span
+      className={`${avatar} inline-grid size-9 place-items-center narrow:size-[30px]`}
+      aria-hidden="true"
+    >
       {entry.displayName?.slice(0, 1).toUpperCase() || entry.username.slice(0, 1).toUpperCase()}
       {safe && source !== failed && (
-        <img src={source} alt="" width="36" height="36" onError={() => setFailed(source)} />
+        <img
+          className="absolute inset-0 size-full object-cover"
+          src={source}
+          alt=""
+          width="36"
+          height="36"
+          onError={() => setFailed(source)}
+        />
       )}
     </span>
   );
@@ -196,35 +228,37 @@ export function Leaderboard() {
   }
 
   return (
-    <div className="leaderboard-content">
-      <div className="leaderboard-heading">
-        <h1>Keep good company.</h1>
-        <p>
+    <div className="pt-16 pb-12 narrow:pt-9">
+      <div className="mb-8">
+        <h1 className="mt-0 mb-3 text-[48px] leading-[1.04] font-semibold tracking-[-0.03em] narrow:text-[28px]">
+          Keep good company.
+        </h1>
+        <p className="m-0 max-w-[480px] text-[16px] text-secondary">
           See where the community spends its time, and discover the apps people use along the way.
         </p>
       </div>
       <section
-        className="leaderboard-sharing"
+        className="flex min-h-[60px] flex-wrap items-center gap-x-6 gap-y-2.5 border-y border-line py-3 text-[13px] narrow:min-h-[96px]"
         aria-label="Your leaderboard sharing"
         aria-busy={preferenceState === "loading" || saving}
       >
         {preferenceState === "loading" ? (
-          <div className="leaderboard-preference-skeleton" aria-label="Loading sharing preferences">
-            <Placeholder />
-            <Placeholder />
+          <div className="flex gap-6" aria-label="Loading sharing preferences">
+            <Placeholder width="w-[170px]" />
+            <Placeholder width="w-[170px]" />
           </div>
         ) : preferenceState === "signed-out" ? (
-          <p>
-            <a className="leaderboard-link" href="/">
+          <p className={sharingText}>
+            <a className={link} href="/">
               Sign in
             </a>{" "}
             to join the leaderboard.
           </p>
         ) : preferenceState === "error" ? (
-          <p>Sharing settings are unavailable right now.</p>
+          <p className={sharingText}>Sharing settings are unavailable right now.</p>
         ) : preferences?.profileReady === false ? (
-          <p>
-            <a className="leaderboard-link" href="/profile">
+          <p className={sharingText}>
+            <a className={link} href="/profile">
               Make a public profile
             </a>{" "}
             to join the leaderboard.
@@ -232,8 +266,9 @@ export function Leaderboard() {
         ) : (
           preferences && (
             <>
-              <label>
+              <label className="m-0 flex cursor-pointer items-center gap-[9px]">
                 <input
+                  className="peer m-0 size-[14px] flex-[0_0_14px] appearance-auto p-0 accent-accent"
                   type="checkbox"
                   checked={preferences.enabled}
                   disabled={saving}
@@ -241,10 +276,11 @@ export function Leaderboard() {
                     void save({ ...preferences, enabled: event.currentTarget.checked })
                   }
                 />
-                <span>Show me on the leaderboard</span>
+                <span className="peer-disabled:text-subtle">Show me on the leaderboard</span>
               </label>
-              <label>
+              <label className="m-0 flex cursor-pointer items-center gap-[9px]">
                 <input
+                  className="peer m-0 size-[14px] flex-[0_0_14px] appearance-auto p-0 accent-accent"
                   type="checkbox"
                   checked={preferences.shareApps}
                   disabled={saving || !preferences.enabled}
@@ -252,26 +288,33 @@ export function Leaderboard() {
                     void save({ ...preferences, shareApps: event.currentTarget.checked })
                   }
                 />
-                <span>Include my top apps</span>
+                <span className="peer-disabled:text-subtle">Include my top apps</span>
               </label>
             </>
           )
         )}
-        <p className="leaderboard-notice" role="status">
+        <p className="m-0 ml-auto text-[12px] text-muted narrow:ml-0" role="status">
           {notice}
           {refreshFailed && !indexing && (
-            <button className="quiet leaderboard-retry" onClick={() => void refreshSharedTime()}>
+            <button
+              className={`${quiet} m-0 ml-2 px-2 py-0.5 text-[12px]`}
+              onClick={() => void refreshSharedTime()}
+            >
               Try again
             </button>
           )}
         </p>
       </section>
-      <section className="leaderboard-board" aria-label="Community leaderboard" aria-busy={loading}>
-        <div className="leaderboard-toolbar">
-          <h2>Time together</h2>
-          <div className="leaderboard-ranges" aria-label="Leaderboard time range">
+      <section className="relative pt-8" aria-label="Community leaderboard" aria-busy={loading}>
+        <div className="mb-3.5 flex items-center justify-between gap-4 narrow:flex-col narrow:items-start narrow:gap-3">
+          <h2 className="m-0 text-[18px] font-semibold">Time together</h2>
+          <div
+            className="flex gap-0.5 rounded-[6px] bg-surface p-[3px] narrow:w-full"
+            aria-label="Leaderboard time range"
+          >
             {ranges.map((item) => (
               <button
+                className="rounded-[4px] bg-transparent px-2.5 py-[7px] text-[11px] whitespace-nowrap text-muted hover:text-ink aria-pressed:bg-[var(--selected)] aria-pressed:text-ink narrow:flex-1 narrow:px-1.5"
                 key={item.value}
                 aria-pressed={range === item.value}
                 onClick={() => {
@@ -287,18 +330,21 @@ export function Leaderboard() {
             ))}
           </div>
         </div>
-        <p className="leaderboard-context">
+        <p className="mt-0 mb-[26px] min-h-[34px] text-[11px] text-subtle">
           Estimated observed time, with overlapping activity counted once. This is not a measure of
           productive work.
         </p>
-        <div className="leaderboard-column-labels" aria-hidden="true">
+        <div
+          className={`${row} border-b border-line pb-2.5 text-[10px] text-subtle`}
+          aria-hidden="true"
+        >
           <span>#</span>
           <span>Person</span>
-          <span>Most-used apps</span>
-          <span>Observed time</span>
+          <span className="narrow:hidden">Most-used apps</span>
+          <span className="text-right">Observed time</span>
         </div>
         <ol
-          className="leaderboard-list"
+          className="m-0 list-none p-0"
           aria-label="People ranked by shared observed time"
           aria-hidden={loading || undefined}
         >
@@ -306,65 +352,75 @@ export function Leaderboard() {
             const entry = loading ? undefined : page?.entries[index];
             return (
               <li
-                className={`leaderboard-row${!loading && !entry ? " leaderboard-row-empty" : ""}`}
+                className={`${row} h-[78px] min-w-0 border-b border-line narrow:relative narrow:h-[94px] narrow:pb-6 ${!loading && !entry ? "invisible" : ""}`}
                 key={entry?.username || index}
                 aria-hidden={!entry || undefined}
               >
-                <span className="leaderboard-rank">{entry ? entry.rank : <Placeholder />}</span>
+                <span className="text-[12px] text-subtle tabular-nums">
+                  {entry ? entry.rank : <Placeholder width="w-[14px]" />}
+                </span>
                 {entry ? (
-                  <a
-                    className="leaderboard-person"
-                    href={`/@${encodeURIComponent(entry.username)}`}
-                  >
+                  <a className={`group ${person}`} href={`/@${encodeURIComponent(entry.username)}`}>
                     <Avatar entry={entry} />
-                    <span>
-                      <strong>{entry.displayName || entry.username}</strong>
-                      <small>@{entry.username}</small>
+                    <span className={names}>
+                      <strong className="truncate text-[13px] font-medium underline-offset-[3px] group-hover:underline narrow:text-[12px]">
+                        {entry.displayName || entry.username}
+                      </strong>
+                      <small className="truncate text-[11px] text-muted">@{entry.username}</small>
                     </span>
                   </a>
                 ) : (
-                  <div className="leaderboard-person">
-                    <Placeholder className="leaderboard-avatar" />
-                    <span>
-                      <Placeholder />
-                      <Placeholder />
+                  <div className={person}>
+                    {/* 36px tall but only 30px wide below 620px, as before. */}
+                    <span
+                      className={`${avatar} ${pulse} inline-block h-9 w-9 max-w-full`}
+                      aria-hidden="true"
+                    />
+                    <span className={names}>
+                      <Placeholder width="w-[110px]" />
+                      <Placeholder width="w-[70px]" />
                     </span>
                   </div>
                 )}
-                <div className="leaderboard-apps">
+                <div className="flex min-w-0 items-center gap-2 narrow:absolute narrow:right-0 narrow:bottom-3 narrow:left-[66px] narrow:h-[18px]">
                   {!entry ? (
                     <Placeholder />
                   ) : entry.apps === undefined ? (
-                    <span className="leaderboard-private">App usage private</span>
+                    <span className={privateApps}>App usage private</span>
                   ) : entry.apps.length ? (
-                    entry.apps.slice(0, 3).map((app) => (
+                    entry.apps.slice(0, 3).map((app, index) => (
                       <span
-                        className="leaderboard-app"
+                        className={appChip}
                         key={app.id || app.name}
                         title={`${app.name} · ${duration(app.seconds)}`}
                       >
                         <AppIcon apps={catalog} name={app.name} id={app.id} />
-                        <span>{app.name}</span>
+                        <span className={`max-w-[68px] truncate ${index ? "hidden" : ""}`}>
+                          {app.name}
+                        </span>
                       </span>
                     ))
                   ) : (
-                    <span className="leaderboard-private">No app usage yet</span>
+                    <span className={privateApps}>No app usage yet</span>
                   )}
                 </div>
-                <strong className="leaderboard-time">
-                  {entry ? duration(entry.seconds) : <Placeholder />}
+                <strong className="text-right text-[13px] font-medium whitespace-nowrap tabular-nums narrow:col-3 narrow:row-1 narrow:text-[12px]">
+                  {entry ? duration(entry.seconds) : <Placeholder width="w-14" />}
                 </strong>
               </li>
             );
           })}
         </ol>
-        <div className="leaderboard-empty" role="status">
+        <div
+          className="pointer-events-none absolute top-[170px] right-0 left-0 px-5 text-center text-[12px] text-muted narrow:top-[206px]"
+          role="status"
+        >
           {!loading && !error && !page?.entries.length
             ? "A quiet start. Be the first to share a little momentum."
             : ""}
         </div>
-        <div className="leaderboard-pagination">
-          <span role="status">
+        <div className="flex min-h-16 items-center justify-between gap-3 narrow:items-start narrow:pt-4">
+          <span className="max-w-[65%] text-[10px] text-subtle narrow:max-w-[52%]" role="status">
             {error ||
               (loading
                 ? "Loading shared activity…"
@@ -373,13 +429,13 @@ export function Leaderboard() {
                   : "Private profiles and hidden time are excluded")}
           </span>
           {error && (
-            <button className="quiet" onClick={() => setRefresh((value) => value + 1)}>
+            <button className={pageButton} onClick={() => setRefresh((value) => value + 1)}>
               Try again
             </button>
           )}
-          <div>
+          <div className="ml-auto flex shrink-0 gap-1">
             <button
-              className="quiet"
+              className={pageButton}
               disabled={loading || cursors.length < 2}
               onClick={() => {
                 setLoading(true);
@@ -390,7 +446,7 @@ export function Leaderboard() {
               Previous
             </button>
             <button
-              className="quiet"
+              className={pageButton}
               disabled={loading || !page?.nextCursor}
               onClick={() => {
                 if (page?.nextCursor) {
