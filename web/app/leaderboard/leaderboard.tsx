@@ -243,7 +243,10 @@ export function Leaderboard() {
         aria-busy={preferenceState === "loading" || saving}
       >
         {preferenceState === "loading" ? (
-          <div className="flex gap-6" aria-label="Loading sharing preferences">
+          <div
+            className="flex min-w-0 flex-wrap gap-x-6 gap-y-2.5"
+            aria-label="Loading sharing preferences"
+          >
             <Placeholder width="w-[170px]" />
             <Placeholder width="w-[170px]" />
           </div>
