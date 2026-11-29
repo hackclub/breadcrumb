@@ -78,6 +78,8 @@ type Clip struct {
 	Name     string   `json:"name"`
 	Created  float64  `json:"created"`
 	FrameIDs []string `json:"frameIDs"`
+	// Set when the person chose to upload this clip's screenshots to their account.
+	UploadScreenshots bool `json:"uploadScreenshots,omitempty"`
 }
 type Index struct {
 	Version      int               `json:"version"`
@@ -376,12 +378,24 @@ func (l *Library) Save(id, name string, start, end float64) (string, error) {
 	if len(ids) == 0 {
 		return "", errors.New("no captures in this range")
 	}
-	next.Clips = append(next.Clips, Clip{id, name, Timestamp(time.Now()), ids})
+	next.Clips = append(next.Clips, Clip{ID: id, Name: name, Created: Timestamp(time.Now()), FrameIDs: ids})
 	_, total := usage(next)
 	if total > l.Settings.SavedStorageGiB*GiB {
 		return "", errors.New("saved clip storage limit reached")
 	}
 	return id, l.commit(next)
+}
+
+// MarkClipUpload records that a clip's screenshots should be uploaded and returns the clip.
+func (l *Library) MarkClipUpload(id string) (Clip, error) {
+	next := clone(l.Index)
+	for i, c := range next.Clips {
+		if c.ID == id {
+			next.Clips[i].UploadScreenshots = true
+			return next.Clips[i], l.commit(next)
+		}
+	}
+	return Clip{}, errors.New("clip not found")
 }
 func (l *Library) DeleteClip(id string) error {
 	next := clone(l.Index)

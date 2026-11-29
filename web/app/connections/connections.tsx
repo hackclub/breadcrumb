@@ -184,6 +184,10 @@ export function Connections() {
           it expires or you revoke it. Window titles, text metadata, and accessibility trees are
           excluded.
         </p>
+        <p>
+          Screenshots stay on your computer unless you upload a saved clip from the desktop app, so
+          most captures here have no image.
+        </p>
         <div className="capture-list">
           {captures === null ? (
             failed ? (

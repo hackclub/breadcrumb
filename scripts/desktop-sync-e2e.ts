@@ -101,7 +101,18 @@ try {
   assert.equal(state.sync.email, "friend@example.com");
   const metrics = await control("metrics");
   assert.equal(metrics.captures, 3);
-  assert.ok(metrics.chunks >= 3, "large capture did not use chunk uploads");
+  assert.equal(metrics.images, 0, "screenshots uploaded without a clip upload");
+  await control("upload-clip");
+  for (let attempt = 0; attempt < 30; attempt++) {
+    state = await control("state");
+    if (state.sync.screenshotsPending === 0) break;
+    await Bun.sleep(1000);
+  }
+  assert.equal(state.sync.screenshotsPending, 0, JSON.stringify(state.sync));
+  const uploaded = await control("metrics");
+  assert.equal(uploaded.images, 1, "the clip screenshot did not upload");
+  assert.equal(uploaded.captures, 3);
+  assert.ok(uploaded.chunks >= 3, "large clip screenshot did not use chunk uploads");
   await page.goto(base);
   await page.locator(".sync-count").filter({ hasText: "3 captures" }).waitFor();
   await page.screenshot({ path: join(artifacts, "synced.png"), fullPage: true });

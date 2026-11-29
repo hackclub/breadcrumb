@@ -78,10 +78,6 @@ const payloadSchema = z
     screenText: z.string().max(12000).nullable().optional(),
   })
   .strict()
-  .refine(
-    (p) => p.jpeg.length > 0 || !!p.jpegRef || p.tree.length > 0,
-    "screenshot or tree required",
-  )
   .refine((p) => Buffer.from(p.jpeg, "base64").length <= 8 * 1024 * 1024, "image too large");
 const uploadSchema = z
   .object({
@@ -92,6 +88,12 @@ const uploadSchema = z
   })
   .strict();
 type Upload = z.infer<typeof uploadSchema>;
+const withoutScreenshot = (upload: Upload) => {
+  const payload: Partial<Upload["payload"]> = { ...upload.payload };
+  delete payload.jpeg;
+  delete payload.jpegRef;
+  return { ...upload, payload };
+};
 type Entry = { participant: string; receivedAt: string; digest: string; upload: Upload };
 type Item = { id: string; captureKey: string; participant: string; record: Upload["record"] };
 type Lease = { agent: string; secretHash: string; expires: string; generation: number };
@@ -242,10 +244,27 @@ export class Service {
         previous.upload.payload.jpegRef = sha(Buffer.from(previous.upload.payload.jpeg, "base64"));
         previous.upload.payload.jpeg = "";
       }
-      if (!previous || canonical(previous.upload) !== canonical(upload))
+      if (!previous) fail(409, "Capture ID already contains different data");
+      const ref = upload.payload.jpegRef,
+        had = previous!.upload.payload.jpegRef;
+      if (ref && !had) {
+        // Screenshots upload only for clips people choose to share, after the capture itself
+        // synced without one. Attach the image and keep everything else as first received.
+        await this.store.update(key, (current) => {
+          const stored = current ? (JSON.parse(Buffer.from(current).toString()) as Entry) : null;
+          if (!stored || stored.upload.payload.jpegRef) return null;
+          stored.upload.payload.jpegRef = ref;
+          stored.upload.payload.jpeg = "";
+          stored.digest = sha(canonical(stored.upload));
+          return bytes(stored);
+        });
+      } else if (
+        (ref && ref !== had) ||
+        canonical(withoutScreenshot(previous!.upload)) !== canonical(withoutScreenshot(upload))
+      )
         fail(409, "Capture ID already contains different data");
       duplicate = true;
-      syncedAt = previous.receivedAt;
+      syncedAt = previous!.receivedAt;
       await this.enqueue(previous!, key);
     } else await this.enqueue(entry, key);
     await recordSynced(this.store, account.id, upload.record, syncedAt, this.analytics);

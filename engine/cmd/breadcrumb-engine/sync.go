@@ -65,6 +65,9 @@ func (e *engine) loadSync(c credentials) error {
 	if err := os.MkdirAll(filepath.Join(profile, "images"), 0700); err != nil {
 		return err
 	}
+	if err := os.MkdirAll(filepath.Join(profile, "screenshots"), 0700); err != nil {
+		return err
+	}
 	entries, err := os.ReadDir(filepath.Join(profile, "sent"))
 	if err != nil {
 		return err
@@ -76,6 +79,7 @@ func (e *engine) loadSync(c credentials) error {
 	e.syncLast = ""
 	e.syncSamples = nil
 	e.syncImages = map[string]bool{}
+	e.syncScreenshots = map[string]string{}
 	e.syncBytes = 0
 	e.syncByteSamples = nil
 	e.syncSessionUploaded = 0
@@ -87,6 +91,16 @@ func (e *engine) loadSync(c credentials) error {
 	for _, image := range images {
 		if !image.IsDir() && len(image.Name()) == 64 {
 			e.syncImages[image.Name()] = true
+		}
+	}
+	screenshots, err := os.ReadDir(filepath.Join(profile, "screenshots"))
+	if err != nil {
+		return err
+	}
+	for _, entry := range screenshots {
+		var job screenshotJob
+		if data, err := os.ReadFile(filepath.Join(profile, "screenshots", entry.Name())); err == nil && json.Unmarshal(data, &job) == nil && digestString(job.ID)+".json" == entry.Name() {
+			e.syncScreenshots[digestString(job.ID)] = job.ID
 		}
 	}
 	e.syncBackoff = time.Time{}
@@ -116,6 +130,8 @@ func (e *engine) loadSync(c credentials) error {
 
 // Pin the immutable payload with a hard link, so retention cannot remove queued work.
 // Only metadata is copied on the normal path; filesystems without links use a private copy.
+// Screenshots are never part of this queue: they upload only for clips the person chose
+// to upload (see queueClipScreenshots).
 func (e *engine) queueCapture(row library.Record) error {
 	if len(row.ID()) != 36 || filepath.Base(row.ID()) != row.ID() {
 		return errors.New("Invalid capture ID")
@@ -137,27 +153,6 @@ func (e *engine) queueCapture(row library.Record) error {
 		}
 	}
 	capture := queuedCapture{Record: row, PayloadFile: id + ".payload"}
-	if ref, ok := row["screenshotRef"].(string); ok {
-		source, err := e.lib.ImagePath(ref)
-		if err != nil {
-			return err
-		}
-		capture.ImageFile = id + ".jpg"
-		target := filepath.Join(e.syncProfile, "pending", capture.ImageFile)
-		if _, err = os.Stat(target); os.IsNotExist(err) {
-			if err = os.Link(source, target); err != nil {
-				data, readErr := os.ReadFile(source)
-				if readErr != nil {
-					return readErr
-				}
-				if err = os.WriteFile(target, data, 0600); err != nil {
-					return err
-				}
-			}
-		} else if err != nil {
-			return err
-		}
-	}
 	if err := writePrivate(filepath.Join(e.syncProfile, "pending", id+".json"), capture); err != nil {
 		return err
 	}
@@ -165,7 +160,7 @@ func (e *engine) queueCapture(row library.Record) error {
 	return nil
 }
 func (e *engine) syncState() map[string]any {
-	pending, uploaded := 0, 0
+	pending, uploaded, screenshots := 0, 0, 0
 	if e.credentials.AutoSync {
 		if err := e.loadSync(e.credentials); err != nil {
 			e.syncError = err.Error()
@@ -175,10 +170,11 @@ func (e *engine) syncState() map[string]any {
 		uploaded = len(e.syncSent)
 		pending = len(e.syncPending)
 		for key := range e.syncFailures {
-			if !e.syncPending[key] {
+			if !e.syncPending[key] && !strings.HasPrefix(key, "screenshot:") {
 				pending++
 			}
 		}
+		screenshots = len(e.syncScreenshots)
 	}
 	active := []syncTransfer{}
 	for _, transfer := range e.syncTransfers {
@@ -203,7 +199,7 @@ func (e *engine) syncState() map[string]any {
 		// Sync is only switched off this way after the portal rejects the connection; that reason is not persisted.
 		syncError = "Sync stopped because the portal rejected this connection. Sign in again to resume syncing."
 	}
-	return map[string]any{"email": e.credentials.Email, "enabled": e.credentials.AutoSync, "paused": e.credentials.SyncPaused, "uploaded": uploaded, "pending": pending, "etaSeconds": eta, "uploading": e.syncInFlight, "active": active, "parallelism": syncConcurrency(e.credentials), "capturesPerSecond": rate, "bytesPerSecond": byteRate, "bytesSent": e.syncBytes, "sessionUploaded": e.syncSessionUploaded, "imagesReused": e.syncReused, "retryAt": e.syncBackoff.UTC().Format(time.RFC3339), "error": syncError, "failed": len(e.syncFailures), "lastSynced": e.syncLast, "signingIn": e.auth != nil, "authError": e.authError}
+	return map[string]any{"email": e.credentials.Email, "enabled": e.credentials.AutoSync, "paused": e.credentials.SyncPaused, "uploaded": uploaded, "pending": pending, "etaSeconds": eta, "uploading": e.syncInFlight, "active": active, "parallelism": syncConcurrency(e.credentials), "capturesPerSecond": rate, "bytesPerSecond": byteRate, "bytesSent": e.syncBytes, "sessionUploaded": e.syncSessionUploaded, "imagesReused": e.syncReused, "screenshotsPending": screenshots, "retryAt": e.syncBackoff.UTC().Format(time.RFC3339), "error": syncError, "failed": len(e.syncFailures), "lastSynced": e.syncLast, "signingIn": e.auth != nil, "authError": e.authError}
 }
 
 func queuedPayload(profile, id string) (queuedCapture, error) {
@@ -227,20 +223,60 @@ func queuedPayload(profile, id string) (queuedCapture, error) {
 			return capture, err
 		}
 	}
-	if capture.ImageFile != "" {
-		if filepath.Base(capture.ImageFile) != capture.ImageFile {
-			return capture, errors.New("Invalid queued screenshot")
-		}
-		capture.Payload.JPEG, err = os.ReadFile(filepath.Join(profile, "pending", capture.ImageFile))
-		if err != nil {
-			return capture, err
-		}
-	}
-	if len(capture.Payload.JPEG) > 0 && capture.Payload.JPEGRef == "" {
-		hash := sha256.Sum256(capture.Payload.JPEG)
-		capture.Payload.JPEGRef = hex.EncodeToString(hash[:])
-	}
+	// Older queues pinned screenshots here too; they are left out of the upload.
+	capture.Payload = withoutScreenshot(capture.Payload)
 	return capture, nil
+}
+
+func withoutScreenshot(payload library.Payload) library.Payload {
+	payload.JPEG = nil
+	payload.JPEGRef = ""
+	if payload.Tree == nil {
+		payload.Tree = []library.Node{}
+	}
+	return payload
+}
+
+type screenshotJob struct {
+	ID string `json:"id"`
+}
+
+// Queue a clip's screenshots. Each one is sent after its capture has synced,
+// and the server attaches it to that capture.
+func (e *engine) queueClipScreenshots(clip library.Clip) error {
+	if err := e.loadSync(e.credentials); err != nil {
+		return err
+	}
+	for _, id := range clip.FrameIDs {
+		if len(id) != 36 || filepath.Base(id) != id {
+			continue
+		}
+		key := digestString(id)
+		if e.syncScreenshots[key] != "" {
+			continue
+		}
+		if err := writePrivate(filepath.Join(e.syncProfile, "screenshots", key+".json"), screenshotJob{id}); err != nil {
+			return err
+		}
+		e.syncScreenshots[key] = id
+	}
+	return nil
+}
+
+func (e *engine) screenshotPayload(id string) (queuedCapture, error) {
+	for _, row := range e.lib.Index.Observations {
+		if row.ID() == id {
+			payload, err := e.lib.Payload(id)
+			if err != nil {
+				return queuedCapture{}, err
+			}
+			if payload.Tree == nil {
+				payload.Tree = []library.Node{}
+			}
+			return queuedCapture{Record: row, Payload: payload}, nil
+		}
+	}
+	return queuedCapture{}, os.ErrNotExist
 }
 
 // A bounded batch shares cancellation and finishes before OAuth refresh starts.
@@ -269,9 +305,10 @@ func (e *engine) syncOnce() bool {
 		}
 	}
 	type work struct {
-		id      string
-		capture queuedCapture
-		known   bool
+		id         string
+		capture    queuedCapture
+		known      bool
+		screenshot bool
 	}
 	jobs := []work{}
 	profile := e.syncProfile
@@ -285,10 +322,31 @@ func (e *engine) syncOnce() bool {
 			e.syncError = "A capture could not be queued. Sync will retry."
 			continue
 		}
-		jobs = append(jobs, work{id, capture, e.syncImages[capture.Payload.JPEGRef]})
+		jobs = append(jobs, work{id, capture, false, false})
 		if len(jobs) >= syncConcurrency(c) {
 			break
 		}
+	}
+	for key, captureID := range e.syncScreenshots {
+		if len(jobs) >= syncConcurrency(c) {
+			break
+		}
+		if !e.syncSent[key] || time.Now().Before(e.syncFailures[screenshotKey(key)].Retry) {
+			continue
+		}
+		capture, err := e.screenshotPayload(captureID)
+		if errors.Is(err, os.ErrNotExist) || (err == nil && len(capture.Payload.JPEG) == 0) {
+			// The capture was deleted or has no image, so there is nothing to upload.
+			_ = os.Remove(filepath.Join(profile, "screenshots", key+".json"))
+			delete(e.syncScreenshots, key)
+			continue
+		}
+		if err != nil {
+			e.syncFailures[screenshotKey(key)] = syncFailure{err.Error(), time.Now().Add(time.Minute)}
+			continue
+		}
+		hash := sha256.Sum256(capture.Payload.JPEG)
+		jobs = append(jobs, work{key, capture, e.syncImages[hex.EncodeToString(hash[:])], true})
 	}
 	if len(jobs) == 0 {
 		e.mu.Unlock()
@@ -300,7 +358,11 @@ func (e *engine) syncOnce() bool {
 	e.syncTransfers = map[string]syncTransfer{}
 	for _, job := range jobs {
 		app, _ := job.capture.Record["app"].(string)
-		e.syncTransfers[job.id] = syncTransfer{job.capture.Record.ID(), app, job.capture.Record.Date()}
+		key := job.id
+		if job.screenshot {
+			key = screenshotKey(job.id)
+		}
+		e.syncTransfers[key] = syncTransfer{job.capture.Record.ID(), app, job.capture.Record.Date()}
 	}
 	if len(e.syncSamples) == 0 {
 		e.syncSamples = append(e.syncSamples, time.Now())
@@ -315,6 +377,10 @@ func (e *engine) syncOnce() bool {
 		go func() {
 			defer workers.Done()
 			stats, err := uploadTo(ctx, c, job.capture.Record, job.capture.Payload, job.known)
+			if job.screenshot {
+				e.finishScreenshot(ctx, c, profile, job.id, stats, err)
+				return
+			}
 			e.finishUpload(ctx, c, profile, job.id, job.capture, stats, err)
 		}()
 	}
@@ -325,6 +391,55 @@ func (e *engine) syncOnce() bool {
 	e.syncCancel = nil
 	e.mu.Unlock()
 	return true
+}
+
+func screenshotKey(key string) string { return "screenshot:" + key }
+
+func (e *engine) finishScreenshot(ctx context.Context, c credentials, profile, key string, stats uploadStats, err error) {
+	var remote *apiError
+	if errors.As(err, &remote) && remote.Status == 409 && strings.Contains(remote.Message, "different data") {
+		// The server already holds its own version of this capture, with an image or a
+		// label that changed after it synced. Retrying would not change that.
+		err = nil
+		stats.ImageRef = ""
+	}
+	if err == nil {
+		err = os.Remove(filepath.Join(profile, "screenshots", key+".json"))
+		if os.IsNotExist(err) {
+			err = nil
+		}
+		if err == nil && stats.ImageRef != "" {
+			_ = os.WriteFile(filepath.Join(profile, "images", stats.ImageRef), nil, 0600)
+		}
+	}
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	delete(e.syncTransfers, screenshotKey(key))
+	if e.syncProfile != profile {
+		return
+	}
+	e.syncBytes += stats.Bytes
+	if err == nil {
+		delete(e.syncScreenshots, key)
+		delete(e.syncFailures, screenshotKey(key))
+		if stats.Reused {
+			e.syncReused++
+		}
+		if stats.ImageRef != "" {
+			e.syncImages[stats.ImageRef] = true
+		}
+		e.syncLast = time.Now().UTC().Format(time.RFC3339)
+		return
+	}
+	if ctx.Err() != nil || e.credentials.Token != c.Token || !e.credentials.AutoSync || e.credentials.SyncPaused {
+		return
+	}
+	retry := time.Now().Add(time.Minute)
+	if errors.As(err, &remote) && (remote.Status == 400 || remote.Status == 409 || remote.Status == 413) {
+		retry = time.Now().Add(10 * time.Minute)
+		e.syncError = "A screenshot could not be uploaded: " + remote.Error()
+	}
+	e.syncFailures[screenshotKey(key)] = syncFailure{err.Error(), retry}
 }
 
 func (e *engine) finishUpload(ctx context.Context, c credentials, profile, id string, capture queuedCapture, stats uploadStats, err error) {

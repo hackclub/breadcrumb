@@ -61,6 +61,7 @@ type engine struct {
 	syncSamples         []time.Time
 	syncTransfers       map[string]syncTransfer
 	syncImages          map[string]bool
+	syncScreenshots     map[string]string
 	syncBytes           int64
 	syncByteSamples     []syncByteSample
 	syncSessionUploaded int
@@ -406,14 +407,40 @@ func (e *engine) dispatch(command string, args json.RawMessage) (any, error) {
 		return e.lib.Payload(input.ID)
 	case "save":
 		var input struct {
-			Name  string  `json:"name"`
-			Start float64 `json:"start"`
-			End   float64 `json:"end"`
+			Name              string  `json:"name"`
+			Start             float64 `json:"start"`
+			End               float64 `json:"end"`
+			UploadScreenshots bool    `json:"uploadScreenshots"`
 		}
 		if err := json.Unmarshal(args, &input); err != nil {
 			return nil, err
 		}
-		_, err := e.lib.Save(uuid(), input.Name, input.Start, input.End)
+		if input.UploadScreenshots && (e.credentials.Token == "" || !e.credentials.AutoSync) {
+			return nil, errors.New("Sign in to upload screenshots.")
+		}
+		id, err := e.lib.Save(uuid(), input.Name, input.Start, input.End)
+		if err == nil && input.UploadScreenshots {
+			var clip library.Clip
+			if clip, err = e.lib.MarkClipUpload(id); err == nil {
+				err = e.queueClipScreenshots(clip)
+			}
+		}
+		return e.state(), err
+	case "uploadClip":
+		var input struct {
+			ID string `json:"id"`
+		}
+		if err := json.Unmarshal(args, &input); err != nil {
+			return nil, err
+		}
+		if e.credentials.Token == "" || !e.credentials.AutoSync {
+			return nil, errors.New("Sign in to upload screenshots.")
+		}
+		clip, err := e.lib.MarkClipUpload(input.ID)
+		if err != nil {
+			return nil, err
+		}
+		err = e.queueClipScreenshots(clip)
 		return e.state(), err
 	case "deleteClip":
 		var input struct {

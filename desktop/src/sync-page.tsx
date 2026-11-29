@@ -118,11 +118,12 @@ export function SyncPage({
           </p>
         )}
         <div className="setting-row">
-          <span>Images reused this session</span>
-          <span>{(sync.imagesReused ?? 0).toLocaleString()}</span>
+          <span>Clip screenshots waiting</span>
+          <span>{(sync.screenshotsPending ?? 0).toLocaleString()}</span>
         </div>
         <p className="muted">
-          Repeated screenshots send a small reference once the image is synced.
+          Sync sends apps, times, window titles and on-screen text. Screenshots stay on this
+          computer unless you upload a saved clip.
         </p>
       </section>
       <section className="settings-section">

@@ -30,7 +30,14 @@ export type Capture = {
   }[];
   treeStatus?: string;
 };
-export type Clip = { id: string; name: string; created: number; frameIDs: string[] };
+export type Clip = {
+  id: string;
+  name: string;
+  created: number;
+  frameIDs: string[];
+  /** The person chose to upload this clip's screenshots to their account. */
+  uploadScreenshots?: boolean;
+};
 export type Session = {
   id: string;
   title: string;
@@ -78,6 +85,8 @@ export type State = {
     bytesSent?: number;
     sessionUploaded?: number;
     imagesReused?: number;
+    /** Clip screenshots waiting to upload. */
+    screenshotsPending?: number;
     retryAt?: string;
     uploading: boolean;
     error: string;

@@ -10,7 +10,7 @@ Breadcrumb uses a per-user Nullsoft (NSIS) installer. It installs the app and bo
 
 Breadcrumb lives in the system tray. A normal Windows launch opens its overview; launching at login stays in the tray. Closing the popup leaves recording running. Use the tray menu to quit, or the recording control to pause. **Launch at login** is optional.
 
-Recording works without an account. To sync, open **Settings → Account**, enter your chosen portal URL, and approve the connection in your browser. This uploads existing and future captures; the installer does not sign you in or enable uploads itself.
+Recording works without an account. To sync, open **Settings → Account**, enter your chosen portal URL, and approve the connection in your browser. This uploads existing and future captures without their screenshots; the installer does not sign you in or enable uploads itself.
 
 ## Capture access
 
