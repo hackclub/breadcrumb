@@ -53,6 +53,8 @@ const empty = {
   githubUrl: "",
   websiteUrl: "",
 };
+// Matches the limit in lib/profiles.ts and the database check.
+const MAX_APPS = 30;
 const valid = (username: string) => /^[a-z0-9][a-z0-9_]{2,23}$/.test(username);
 
 function Avatar({ name, source }: { name: string; source?: string | null }) {
@@ -380,6 +382,10 @@ export function ProfileSettings({
   const apps = catalog.filter((app) =>
     `${app.name} ${app.aliases.join(" ")}`.toLowerCase().includes(query.toLowerCase()),
   );
+  const shown = apps.map((app) => app.id),
+    unselected = shown.filter((id) => !draft.apps.includes(id)),
+    canSelectAll = unselected.length > 0 && draft.apps.length < MAX_APPS,
+    canSelectNone = shown.some((id) => draft.apps.includes(id));
   const editor = (
     <form onSubmit={save} aria-busy={loading} className="profile-form">
       <fieldset disabled={loading || busy || uploading || (failed && !profile && !draft.username)}>
@@ -628,7 +634,9 @@ export function ProfileSettings({
         <section className="profile-section">
           <div className="profile-app-heading">
             <h2>Apps you use</h2>
-            <span>{draft.apps.length} selected</span>
+            <span>
+              {draft.apps.length} of {MAX_APPS} selected
+            </span>
           </div>
           <p className="profile-help">
             Curate your toolkit. These choices are separate from the apps in your captures.
@@ -644,6 +652,31 @@ export function ProfileSettings({
             placeholder="Find an app…"
             disabled={!draft.shareApps}
           />
+          <div className="profile-app-bulk">
+            <button
+              type="button"
+              className="quiet"
+              disabled={loading || !draft.shareApps || !canSelectAll}
+              onClick={() =>
+                setDraft({
+                  ...draft,
+                  apps: [...draft.apps, ...unselected].slice(0, MAX_APPS),
+                })
+              }
+            >
+              {query ? "Select matching" : "Select all"}
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              disabled={loading || !draft.shareApps || !canSelectNone}
+              onClick={() =>
+                setDraft({ ...draft, apps: draft.apps.filter((id) => !shown.includes(id)) })
+              }
+            >
+              {query ? "Clear matching" : "Select none"}
+            </button>
+          </div>
           <div
             className={`profile-app-options ${!draft.shareApps ? "not-shared" : ""}`}
             aria-label="Choose apps to share"
@@ -661,7 +694,7 @@ export function ProfileSettings({
                       checked={draft.apps.includes(app.id)}
                       disabled={
                         !draft.shareApps ||
-                        (!draft.apps.includes(app.id) && draft.apps.length >= 30)
+                        (!draft.apps.includes(app.id) && draft.apps.length >= MAX_APPS)
                       }
                       onChange={(event) =>
                         setDraft({

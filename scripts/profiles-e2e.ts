@@ -232,6 +232,13 @@ try {
     await page.getByLabel("Personal website", { exact: true }).fill("https://builder.example/");
     await page.getByRole("switch", { name: /Public profile/ }).uncheck();
     await page.getByRole("switch", { name: /Share my selected apps/ }).check();
+    const appBoxes = page.locator(".profile-app-options input[type=checkbox]");
+    await page.getByRole("button", { name: "Select all", exact: true }).click();
+    await expect(appBoxes.and(page.locator(":checked"))).toHaveCount(
+      Math.min(30, await appBoxes.count()),
+    );
+    await page.getByRole("button", { name: "Select none", exact: true }).click();
+    await expect(appBoxes.and(page.locator(":checked"))).toHaveCount(0);
     for (const app of appSeed.slice(0, 2))
       await page.getByRole("checkbox", { name: app.name, exact: true }).check();
     await page.getByRole("button", { name: "Reserve username" }).click();

@@ -559,6 +559,17 @@ form button {
 #profile-app-search {
   margin-top: 15px;
 }
+.profile-app-bulk {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin: 6px 0 4px;
+}
+.profile-app-bulk button {
+  margin-top: 0;
+  padding: 6px 12px;
+  font-size: 12px;
+}
 .profile-app-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
