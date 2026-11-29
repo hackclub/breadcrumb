@@ -62,6 +62,7 @@ type engine struct {
 	syncTransfers       map[string]syncTransfer
 	syncImages          map[string]bool
 	syncScreenshots     map[string]string
+	clipCheck           time.Time
 	syncBytes           int64
 	syncByteSamples     []syncByteSample
 	syncSessionUploaded int
@@ -641,6 +642,7 @@ func main() {
 			for range ticker.C {
 				e.registerDevice()
 				e.syncAgentUsage()
+				e.checkClipScreenshots()
 			}
 		}()
 	}

@@ -397,6 +397,18 @@ func (l *Library) MarkClipUpload(id string) (Clip, error) {
 	}
 	return Clip{}, errors.New("clip not found")
 }
+
+// ClearClipUpload records that a clip's screenshots are no longer on the person's account.
+func (l *Library) ClearClipUpload(id string) error {
+	next := clone(l.Index)
+	for i, c := range next.Clips {
+		if c.ID == id {
+			next.Clips[i].UploadScreenshots = false
+			return l.commit(next)
+		}
+	}
+	return nil
+}
 func (l *Library) DeleteClip(id string) error {
 	next := clone(l.Index)
 	clips := []Clip{}

@@ -39,6 +39,38 @@ export async function indexScreenshot(
   await store.create(indexKey(participant, id, date), new Uint8Array());
 }
 
+/**
+ * Which of these synced captures still have a screenshot. The desktop app asks so a clip
+ * stops saying its screenshots are uploaded once they are deleted here.
+ */
+export async function keptScreenshots(
+  store: Store,
+  participant: string,
+  captures: { id: string; date: number }[],
+) {
+  const raw = await store.get(progressKey(participant));
+  // Until the scan finishes, screenshots synced before the index need a look at the capture.
+  const indexed = raw ? (JSON.parse(Buffer.from(raw).toString()) as Progress).done : false;
+  const kept: string[] = [];
+  for (let i = 0; i < captures.length; i += 10)
+    await Promise.all(
+      captures.slice(i, i + 10).map(async ({ id, date }) => {
+        id = id.toLowerCase();
+        if (await store.exists(indexKey(participant, id, date))) return kept.push(id);
+        if (indexed) return;
+        const value = await store.get(`captures/${participant}/${id}.json`);
+        if (!value) return;
+        const entry = JSON.parse(Buffer.from(value).toString()) as StoredCapture;
+        if (
+          entry.participant === participant &&
+          (entry.upload.payload.jpegRef || entry.upload.payload.jpeg)
+        )
+          kept.push(id);
+      }),
+    );
+  return kept;
+}
+
 export const sharesSchema = `CREATE TABLE IF NOT EXISTS breadcrumb_integrations.shares (
   id text PRIMARY KEY, secret_hash text NOT NULL, owner_id text NOT NULL REFERENCES breadcrumb_auth."user"(id) ON DELETE CASCADE,
   participant text NOT NULL, capture_id text NOT NULL, expires_at timestamptz NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
