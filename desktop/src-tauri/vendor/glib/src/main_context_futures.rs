@@ -748,7 +748,11 @@ mod tests {
         let c = MainContext::new();
         let l = crate::MainLoop::new(Some(&c), false);
 
-        std::thread::spawn({
+        // The thread gets its own reference and is joined, so the context and the
+        // thread-bound future are always released on this thread. Without that, the
+        // last reference could drop on the spawned thread and abort a later test.
+        let thread = std::thread::spawn({
+            let c = c.clone();
             let l_clone = l.clone();
             move || {
                 c.spawn_from_within(move || async move {
@@ -758,6 +762,7 @@ mod tests {
         });
 
         l.run();
+        thread.join().unwrap();
     }
 
     #[test]
