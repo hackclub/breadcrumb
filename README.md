@@ -19,7 +19,7 @@ Breadcrumb stays in your menu bar or system tray and records the display contain
 - **Make it yours.** Dark, light, and Catppuccin themes; configurable cadence, retention, storage, OCR, and app exclusions.
 - **Choose what is public.** Reserve a username, keep your profile public or private, and choose which apps to share. Capture history stays off your public profile.
 - **Stay up to date.** Check automatically every four hours and install signed updates when you are ready. See [desktop updates](docs/updates.md).
-- **Bring your agents.** Editable Python rules and an agent review protocol make labeling extensible.
+- **Bring your own rules.** Editable Python rules make labeling extensible.
 
 ![Activity details showing contributing apps and projects](docs/images/activity-details.png)
 
@@ -59,7 +59,7 @@ bun run --cwd desktop tauri dev
 
 For a UI preview with synthetic data, run `bun run --cwd desktop dev`. To build a native app, run `bash scripts/desktop-build.sh`.
 
-The monorepo contains a Tauri/React desktop, a local Go engine, native capture adapters, a Next.js portal/API, and Python agent tools. See the [development guide](docs/development.md) for checks and build details, or the [agent protocol](agents/REVIEWING.md) to integrate a reviewer.
+The monorepo contains a Tauri/React desktop, a local Go engine, native capture adapters, a Next.js portal/API, and Python agent tools. See the [development guide](docs/development.md) for checks and build details.
 
 ## License
 
