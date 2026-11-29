@@ -32,7 +32,13 @@ try {
                 provider: p.id,
                 model: i ? "gpt-5.4" : "claude-sonnet-4-6",
                 project: "Example",
-                hour: new Date(Date.now() - d * 86400000).toISOString(),
+                // Noon on each calendar day, so daylight saving changes never merge two days.
+                hour: new Date(
+                  new Date().getFullYear(),
+                  new Date().getMonth(),
+                  new Date().getDate() - d,
+                  12,
+                ).toISOString(),
                 input: 10000,
                 cacheRead: 20000,
                 cacheWrite: 1000,
