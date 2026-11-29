@@ -18,6 +18,9 @@ function returnPath() {
   const next = new URLSearchParams(location.search).get("next");
   return next && /^\/(?![/\\])/.test(next) ? next : location.pathname + location.search;
 }
+// Sign-in copy, including the status message on the home page's sign-in card.
+const signInText = "[&_p]:text-[13px] [&_p]:leading-[1.75] [&_p]:wrap-anywhere [&_p]:text-muted";
+const signInHeading = "m-0 mb-3 text-[36px] leading-[1.1] font-semibold tracking-[-0.02em]";
 export default function Portal({
   signedIn = false,
   initialDesktop = "",
@@ -151,11 +154,17 @@ export default function Portal({
         value={email}
         onChange={(event) => setEmail(event.target.value)}
       />
-      <button disabled={busy}>{busy ? "Sending…" : "Send sign-in link"}</button>
+      <button className="w-full" disabled={busy}>
+        {busy ? "Sending…" : "Send sign-in link"}
+      </button>
     </form>
   );
   const notice = status && (
-    <p className="notice visible" role="status" aria-live="polite">
+    <p
+      className="mt-6 border-t border-line py-3 text-[13px] wrap-anywhere text-positive"
+      role="status"
+      aria-live="polite"
+    >
       {status}
     </p>
   );
@@ -180,13 +189,19 @@ export default function Portal({
     <main className="portal">
       <SiteHeader signedIn={signedIn} />
       <div
-        className={dashboardVisible ? "dashboard" : !signedIn && !desktop ? undefined : "auth-page"}
+        className={
+          dashboardVisible
+            ? "dashboard flex-1 py-12 max-[720px]:py-8"
+            : !signedIn && !desktop
+              ? undefined
+              : "mx-auto my-19 w-full max-w-[380px] flex-1 max-[720px]:my-11"
+        }
       >
         {!signedIn && !desktop ? (
           <Home
             signIn={
               <section
-                className="sign-in scroll-mt-6 rounded-[18px] bg-surface p-7"
+                className={`sign-in scroll-mt-6 rounded-[18px] bg-surface p-7 ${signInText}`}
                 id="sign-in"
                 aria-labelledby="sign-in-title"
               >
@@ -203,14 +218,14 @@ export default function Portal({
             }
           />
         ) : !signedIn ? (
-          <section className="sign-in">
-            <h1>Sign in to Breadcrumb</h1>
+          <section className={`sign-in ${signInText}`}>
+            <h1 className={signInHeading}>Sign in to Breadcrumb</h1>
             <p>Sign in to connect an app.</p>
             {form}
           </section>
         ) : desktop ? (
-          <section className="sign-in">
-            <h1>Opening permissions…</h1>
+          <section className={`sign-in ${signInText}`}>
+            <h1 className={signInHeading}>Opening permissions…</h1>
             <p>Review the permissions before connecting this app.</p>
           </section>
         ) : (

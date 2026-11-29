@@ -28,7 +28,7 @@ export default function Connect() {
   return (
     <main className="portal">
       <SiteHeader nav={false} />
-      <section className="auth-page">
+      <section className="mx-auto my-19 w-full max-w-[380px] flex-1 max-[720px]:my-11">
         <h1>Connect an app</h1>
         {error ? (
           <>

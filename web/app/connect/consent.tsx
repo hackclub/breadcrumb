@@ -17,7 +17,7 @@ export function Consent({ syncing }: { syncing: boolean }) {
   }
   return (
     <>
-      <div className="approval-actions">
+      <div className="mt-6 flex flex-wrap gap-2">
         <button disabled={busy} onClick={() => void decide(true)}>
           {syncing ? "Allow & start syncing" : "Allow access"}
         </button>

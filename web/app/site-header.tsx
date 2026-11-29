@@ -31,17 +31,25 @@ export function SiteHeader({
   const current = (href: string) =>
     href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
   return (
-    <header>
-      <a className="wordmark" href="/" aria-label="Breadcrumb home">
-        <BrandIcon size={25} className="brand-icon" />
+    <header className="flex items-center justify-between border-b border-line py-[23px] text-[12px] text-muted max-[600px]:flex-wrap max-[600px]:gap-y-3.5">
+      <a
+        className="mr-auto inline-flex items-center gap-2.5 text-[18px] font-bold tracking-[-0.01em] text-ink max-[400px]:gap-[7px] max-[400px]:text-[15px]"
+        href="/"
+        aria-label="Breadcrumb home"
+      >
+        <BrandIcon size={25} className="size-[25px] shrink-0 max-[400px]:size-[22px]" />
         Breadcrumb
       </a>
       {nav && (
-        <nav className="site-nav" aria-label="Main">
+        <nav
+          className="mr-[22px] flex items-center gap-[18px] max-[600px]:order-3 max-[600px]:mr-0 max-[600px]:basis-full max-[600px]:gap-4 max-[600px]:overflow-x-auto max-[600px]:[scrollbar-width:none]"
+          aria-label="Main"
+        >
           {links.map((link) => (
             <a
               key={link.href}
               href={link.href}
+              className="text-[12px] whitespace-nowrap text-muted hover:text-ink aria-[current=page]:text-ink"
               aria-current={current(link.href) ? "page" : undefined}
             >
               {link.label}
@@ -49,14 +57,19 @@ export function SiteHeader({
           ))}
         </nav>
       )}
-      <div className="header-actions">
-        <a href="/download" className="download-nav" aria-label="Download Breadcrumb">
-          <span className="download-nav-label">Download</span>
-          <span className="download-nav-icon" aria-hidden="true">
+      <div className="flex items-center gap-4 max-[720px]:gap-2 max-[600px]:max-w-[calc(100%-120px)] max-[600px]:min-w-0 max-[600px]:flex-wrap max-[600px]:justify-end max-[400px]:gap-1">
+        <a
+          href="/download"
+          className="text-[12px] text-secondary max-[600px]:inline-flex max-[600px]:h-7 max-[600px]:w-6 max-[600px]:items-center max-[600px]:justify-center max-[600px]:text-[11px]"
+          aria-label="Download Breadcrumb"
+        >
+          <span className="max-[600px]:hidden">Download</span>
+          <span className="hidden max-[600px]:inline max-[600px]:text-[19px]" aria-hidden="true">
             ↓
           </span>
         </a>
         <select
+          className="max-w-[116px] py-1.5 pr-7 pl-3 text-muted max-[600px]:w-[94px] max-[600px]:flex-[0_0_94px] max-[480px]:max-w-[78px] max-[400px]:py-[5px] max-[400px]:pr-6 max-[400px]:pl-2.5 max-[400px]:text-[11px] max-[400px]:[background-position:right_9px_center]"
           aria-label="Theme"
           value={theme}
           onChange={(event) => {
@@ -74,7 +87,7 @@ export function SiteHeader({
         {nav &&
           (signedIn ? (
             <button
-              className="quiet"
+              className="quiet px-2 py-1.5 text-[12px] max-[400px]:px-1 max-[400px]:text-[11px]"
               disabled={signingOut}
               onClick={async () => {
                 setSigningOut(true);
@@ -97,7 +110,7 @@ export function SiteHeader({
           ) : (
             // Home keeps its sign-in form near the bottom of the page.
             <a
-              className="sign-in-nav"
+              className="text-[12px] whitespace-nowrap text-muted hover:text-ink"
               href={path === "/" ? "#sign-in" : "/?next=" + encodeURIComponent(path)}
             >
               Sign in
