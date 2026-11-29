@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { SiteHeader } from "../site-header";
 import { serverSignedIn } from "../server-session";
 import { Leaderboard } from "./leaderboard";
-import "../leaderboard.css";
 
 export const metadata: Metadata = {
   title: "Leaderboard · Breadcrumb",
@@ -11,10 +10,10 @@ export const metadata: Metadata = {
 
 export default async function LeaderboardPage() {
   return (
-    <main className="portal leaderboard-page">
+    <main className="portal">
       <SiteHeader signedIn={await serverSignedIn()} />
       <Leaderboard />
-      <footer>
+      <footer className="flex-wrap justify-between gap-5">
         <span>Keep showing up for the things you care about.</span>
         <a href="/docs">API docs ↗</a>
       </footer>

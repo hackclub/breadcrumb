@@ -92,3 +92,18 @@
     }
   }
 }
+
+/* Leaderboard and connections: the old 620px max-width breakpoint (inclusive, unlike `max-*`)
+   and the loading placeholder pulse. */
+@custom-variant narrow (@media (max-width: 620px));
+@theme {
+  --animate-leaderboard-pulse: leaderboard-pulse 1.5s ease-in-out infinite alternate;
+  @keyframes leaderboard-pulse {
+    from {
+      opacity: 0.45;
+    }
+    to {
+      opacity: 0.9;
+    }
+  }
+}
