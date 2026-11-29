@@ -2,6 +2,7 @@ export const themes = [
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
   { value: "catppuccin", label: "Catppuccin" },
+  { value: "lights-out", label: "Lights out" },
 ] as const;
 export type Theme = (typeof themes)[number]["value"];
 export function readTheme(): Theme {
@@ -22,4 +23,4 @@ export function applyTheme(theme: Theme) {
   }
 }
 // Runs before first paint in Next.js. Keep the whitelist aligned with themes above.
-export const themeScript = `try{var t=localStorage.getItem('breadcrumb-theme');document.documentElement.dataset.theme=['light','dark','catppuccin'].includes(t)?t:'dark'}catch{document.documentElement.dataset.theme='dark'}`;
+export const themeScript = `try{var t=localStorage.getItem('breadcrumb-theme');document.documentElement.dataset.theme=['light','dark','catppuccin','lights-out'].includes(t)?t:'dark'}catch{document.documentElement.dataset.theme='dark'}`;
