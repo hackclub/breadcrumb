@@ -185,5 +185,33 @@
     "aliases": ["Preview", "com.apple.Preview"],
     "icon": "/app-icons/preview.png",
     "source": "https://support.apple.com/guide/preview/welcome/mac"
+  },
+  {
+    "id": "mullvad",
+    "name": "Mullvad VPN",
+    "aliases": ["Mullvad VPN", "net.mullvad.vpn"],
+    "icon": "/app-icons/mullvad.png",
+    "source": "https://mullvad.net"
+  },
+  {
+    "id": "modrinth",
+    "name": "Modrinth App",
+    "aliases": ["Modrinth App", "ModrinthApp", "com.modrinth.theseus"],
+    "icon": "/app-icons/modrinth.png",
+    "source": "https://modrinth.com/app"
+  },
+  {
+    "id": "cleanshot",
+    "name": "CleanShot X",
+    "aliases": ["CleanShot X", "pl.maketheweb.cleanshotx"],
+    "icon": "/app-icons/cleanshot.png",
+    "source": "https://cleanshot.com"
+  },
+  {
+    "id": "t3-code",
+    "name": "T3 Code",
+    "aliases": ["T3 Code", "T3 Code (Alpha)", "com.t3tools.t3code"],
+    "icon": "/app-icons/t3-code.png",
+    "source": "https://github.com/pingdotgg/t3code"
   }
 ]

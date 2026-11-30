@@ -54,6 +54,26 @@
       "url": "https://raw.githubusercontent.com/GoogleChromeLabs/chrome-for-testing/8ef6d1fd33dbe3e0f264af7a390f0641073d1188/logo.svg",
       "source": "https://github.com/GoogleChromeLabs/chrome-for-testing",
       "svgGroup": "g-128-plus"
+    },
+    "mullvad": {
+      "url": "https://raw.githubusercontent.com/mullvad/mullvadvpn-app/a5df05929220b3dbebd1bc0ec4b19a684650107b/graphics/icon.svg",
+      "source": "https://github.com/mullvad/mullvadvpn-app"
+    },
+    "modrinth": {
+      "url": "https://raw.githubusercontent.com/modrinth/code/ffa3cbd6cf7f6da8311b01d84ee5314b5282d686/apps/app/icons/icon.png",
+      "source": "https://github.com/modrinth/code"
+    },
+    "t3-code": {
+      "url": "https://raw.githubusercontent.com/pingdotgg/t3code/bc7396c21877d1ddeb4b3338f1223ef903b9338e/assets/prod/black-universal-1024.png",
+      "source": "https://github.com/pingdotgg/t3code"
+    },
+    "notion-calendar": {
+      "url": "https://calendar.notion.so/notion-calendar-favicon.svg",
+      "source": "https://www.notion.com/product/calendar"
+    },
+    "cleanshot": {
+      "url": "https://cleanshot.com/_nuxt/logo_3x.Bh63cpiH.png",
+      "source": "https://cleanshot.com"
     }
   },
   "bundled": {
