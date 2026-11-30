@@ -13,6 +13,9 @@ const MODELS: [RegExp, string][] = [
   [/^gemini/, "gemini"],
   [/^glm/, "zai"],
   [/^mercury/, "inception"],
+  [/^deepseek/, "deepseek"],
+  [/^qwen/, "qwen"],
+  [/^(hunyuan|hy\d)/, "hunyuan"],
 ];
 
 /** Icon path for a coding agent's usage ID, or null for plugins and unknown agents. */

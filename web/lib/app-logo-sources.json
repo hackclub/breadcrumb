@@ -111,6 +111,18 @@
     "books": {
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/58/33/db/5833dbdb-b7fd-4638-f028-dec268a4ab8b/booksCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
       "source": "https://apps.apple.com/us/app/apple-books/id364709193?uo=4"
+    },
+    "deepseek": {
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/5034719d101444e1e5931831bdc1a858c9111f8a/packages/static-svg/icons/deepseek-color.svg",
+      "source": "https://github.com/lobehub/lobe-icons/blob/5034719d101444e1e5931831bdc1a858c9111f8a/packages/static-svg/icons/deepseek-color.svg"
+    },
+    "qwen": {
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/5034719d101444e1e5931831bdc1a858c9111f8a/packages/static-svg/icons/qwen-color.svg",
+      "source": "https://github.com/lobehub/lobe-icons/blob/5034719d101444e1e5931831bdc1a858c9111f8a/packages/static-svg/icons/qwen-color.svg"
+    },
+    "hunyuan": {
+      "url": "https://raw.githubusercontent.com/lobehub/lobe-icons/5034719d101444e1e5931831bdc1a858c9111f8a/packages/static-svg/icons/hunyuan-color.svg",
+      "source": "https://github.com/lobehub/lobe-icons/blob/5034719d101444e1e5931831bdc1a858c9111f8a/packages/static-svg/icons/hunyuan-color.svg"
     }
   },
   "bundled": {

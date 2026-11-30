@@ -10,4 +10,4 @@ Hosted builds can run that same catalog update with `BREADCRUMB_SEED_APPS=1`. Or
 
 ## Coding agents and model makers
 
-The coding-agent view uses the same flat marks, with official-site fallbacks for `zai.png` (z.ai) and `inception.png` (inceptionlabs.ai). The mapping lives in `web/lib/agent-icons.ts`.
+The coding-agent view uses the same flat marks, with official-site fallbacks for `zai.png` (z.ai) and `inception.png` (inceptionlabs.ai). DeepSeek, Qwen, and Hunyuan use the colored brand artwork from [Lobe Icons](https://github.com/lobehub/lobe-icons) (MIT), pinned in the source manifest. The mapping lives in `web/lib/agent-icons.ts`.

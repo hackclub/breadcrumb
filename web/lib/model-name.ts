@@ -9,6 +9,8 @@ export function modelName(id: string) {
     [/^glm-/, "GLM-"],
     [/^grok-/, "Grok "],
     [/^qwen-?/, "Qwen "],
+    [/^mercury-/, "Mercury "],
+    [/^hy(?=\d)/, "Hunyuan "],
   ];
   const family = families.find(([pattern]) => pattern.test(name));
   if (!family) return name;
@@ -17,7 +19,10 @@ export function modelName(id: string) {
   const suffix = name
     .replace(family[0], "")
     .replace(/-\d{8}$/, "")
-    .replace(/(\d+)-(\d+)/g, "$1.$2")
+    .replace(/(\d+)p(\d+)(?=-|$)/g, "$1.$2")
+    .replace(/(\d+)-(\d+)(?=-|$)/g, (_, major, minor) =>
+      minor.length <= 2 ? `${major}.${minor}` : `${major}-${minor}`,
+    )
     .replace(/[:-]free$/, " (Free)")
     .replace(/-/g, " ")
     .replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
