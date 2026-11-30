@@ -156,3 +156,29 @@ test("settings save only real changes and token usage reuses the account connect
   await upload.click();
   await expect(upload).not.toBeChecked();
 });
+
+test("settings dropdowns ignore the empty space between their label and control", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open history", exact: true }).click();
+  await page.getByRole("button", { name: /Settings/ }).click();
+  for (const name of ["Capture interval", "Keep history", "Theme"]) {
+    const select = page.getByRole("combobox", { name, exact: true });
+    await select.scrollIntoViewIfNeeded();
+    const row = select.locator("..");
+    const bounds = await row.boundingBox();
+    const control = await select.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(control).not.toBeNull();
+    const x = control!.x - 8;
+    const y = control!.y + control!.height / 2;
+    await page.mouse.move(x, y);
+    await expect.poll(() => select.evaluate((element) => element.matches(":hover"))).toBe(false);
+    await page.mouse.click(x, y);
+    await expect(select).not.toBeFocused();
+    await select.hover();
+    await expect.poll(() => select.evaluate((element) => element.matches(":hover"))).toBe(true);
+    await select.selectOption({ index: 1 });
+  }
+});
