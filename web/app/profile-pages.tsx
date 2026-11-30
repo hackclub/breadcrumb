@@ -42,7 +42,7 @@ async function request(path: string, body?: unknown) {
 }
 function Shell({ children, signedIn }: { children: ReactNode; signedIn: boolean }) {
   return (
-    <main className="portal">
+    <main className="portal max-w-[1200px]">
       <SiteHeader signedIn={signedIn} />
       {children}
       <footer>
@@ -665,7 +665,9 @@ export function ProfileSettings({
   );
   return (
     <Shell signedIn={!unauthorized}>
-      <section className="group mx-auto my-12 w-full max-w-[620px] flex-1 max-[480px]:my-8">
+      <section
+        className={`group mx-auto my-12 w-full flex-1 max-[480px]:my-8 ${editing || !profile ? "max-w-[620px]" : "max-w-[1080px]"}`}
+      >
         {profile ? (
           <div className={card}>
             {editing ? (
@@ -859,7 +861,7 @@ function ProfileDetails({
         {actions}
       </div>
       {profile.bio && (
-        <p className="mx-0 mt-[22px] mb-0 text-[14px] leading-[1.75] wrap-anywhere whitespace-pre-wrap">
+        <p className="mx-0 mt-[22px] mb-0 max-w-[65ch] text-[14px] leading-[1.75] wrap-anywhere whitespace-pre-wrap">
           {profile.bio}
         </p>
       )}
@@ -890,7 +892,7 @@ export function PublicProfile({
 }) {
   return (
     <Shell signedIn={signedIn}>
-      <section className="mx-auto my-16 w-full max-w-[620px] flex-1 max-[480px]:my-9">
+      <section className="mx-auto my-16 w-full max-w-[1080px] flex-1 max-[480px]:my-9">
         <div className={card}>
           {profile ? (
             <ProfileDetails profile={profile} stats={stats} catalog={catalog} />

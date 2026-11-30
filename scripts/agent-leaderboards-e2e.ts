@@ -50,6 +50,26 @@ const snapshot = (input: number): AgentSnapshot => ({
       events: 1,
       sessions: 1,
     },
+    ...[
+      "deepseek-v4-flash-0731",
+      "deepseek-v4-pro-0813",
+      "deepseek-v4.1-flash-free",
+      "hy4-preview",
+      "mercury-2.5-preview",
+      "qwen3p8-max",
+    ].map((model) => ({
+      provider: "opencode",
+      model,
+      project: "private-project",
+      input: 1,
+      cacheRead: 0,
+      cacheWrite: 0,
+      cacheWrite1h: 0,
+      output: 0,
+      reasoning: 0,
+      events: 1,
+      sessions: 1,
+    })),
   ],
 });
 await fixture.save(owner, profile);
@@ -111,6 +131,18 @@ try {
     await expect(stats).toContainText("Claude Haiku 4.5");
     await expect(stats).toContainText("Codex");
     await expect(stats.locator('img[src="/app-icons/openai.png"]')).toBeVisible();
+    await expect(stats).toContainText("DeepSeek V4 Flash 0731");
+    await expect(stats).toContainText("Qwen 3.8 Max");
+    await expect(stats.locator('img[src="/app-icons/deepseek.png"]')).toHaveCount(3);
+    const columns = stats.locator(".profile-agent-breakdowns > div");
+    const harnessBounds = await columns.nth(0).boundingBox();
+    const modelBounds = await columns.nth(1).boundingBox();
+    if (width >= 760) {
+      expect(modelBounds!.x).toBeGreaterThan(harnessBounds!.x + harnessBounds!.width);
+      expect(Math.abs(modelBounds!.y - harnessBounds!.y)).toBeLessThan(1);
+    } else {
+      expect(modelBounds!.y).toBeGreaterThan(harnessBounds!.y + harnessBounds!.height);
+    }
     await expect(page.locator("body")).not.toContainText("private-project");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
