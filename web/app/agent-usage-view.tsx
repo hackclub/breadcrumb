@@ -5,6 +5,8 @@ import { estimate, processedTokens } from "../lib/agent-pricing";
 import type { AgentUsage, AgentHour } from "../lib/agent-usage-types";
 import { agentIcon, modelIcon } from "../lib/agent-icons";
 import { AgentMark } from "./agent-mark";
+import { modelName } from "../lib/model-name";
+import "./agent-usage.css";
 import { AgentChart } from "./agent-chart";
 import { AgentDetails, type DetailSelection } from "./agent-details";
 // Shared with the desktop dashboard's view switcher.
@@ -91,7 +93,23 @@ export function AgentUsageView({
       0,
     );
   const format = metric === "cost" ? money : count;
-  const keys = Array.from(new Set(hours.map((h) => (by === "model" ? h.model : day(h))))).sort();
+  const groups = new Map<string, AgentHour[]>();
+  for (const hour of hours) {
+    const key = by === "model" ? hour.model : day(hour);
+    const rows = groups.get(key) ?? [];
+    rows.push(hour);
+    groups.set(key, rows);
+  }
+  const groupCost = (key: string) =>
+    groups.get(key)!.reduce((n, h) => n + (estimate(h, h.model)?.cost ?? 0), 0);
+  const keys = [...groups.keys()].sort((a, b) =>
+    by === "model"
+      ? Number(groups.get(b)!.some((h) => estimate(h, h.model) !== null)) -
+          Number(groups.get(a)!.some((h) => estimate(h, h.model) !== null)) ||
+        groupCost(b) - groupCost(a) ||
+        a.localeCompare(b)
+      : b.localeCompare(a),
+  );
   const daily = new Map<string, AgentHour[]>();
   for (const hour of hours) {
     const key = `${hour.provider}:${day(hour)}`;
@@ -105,26 +123,29 @@ export function AgentUsageView({
       aria-busy={!data && !error}
     >
       {/* insights-toolbar lets the desktop's local-dashboard.css restyle the heading. */}
-      <div className="insights-toolbar mb-[30px] flex items-center justify-between gap-5 max-[620px]:items-start max-[620px]:gap-3">
+      <div className="insights-toolbar usage-heading">
         <div>
           <h1 className="m-0 mb-1.5 text-[26px] font-medium">Coding agents</h1>
           <p className="muted m-0 text-[13px] text-muted">
-            {remote ? "Synced token usage" : "Local token usage"} · API estimate, not your
-            subscription bill
+            {remote
+              ? "Your synced coding activity, across agents and models."
+              : "Your coding activity on this device, across agents and models."}
           </p>
         </div>
       </div>
-      <div className={controlsClass}>
-        {["cost", "tokens"].map((m) => (
-          <button
-            key={m}
-            className={toggleClass}
-            aria-pressed={metric === m}
-            onClick={() => setMetric(m)}
-          >
-            {m === "cost" ? "Cost" : "Tokens"}
-          </button>
-        ))}
+      <div className="usage-controls">
+        <div className="usage-metric-switch" role="group" aria-label="Usage metric">
+          {["cost", "tokens"].map((m) => (
+            <button
+              key={m}
+              className="usage-metric"
+              aria-pressed={metric === m}
+              onClick={() => setMetric(m)}
+            >
+              {m === "cost" ? "Cost" : "Tokens"}
+            </button>
+          ))}
+        </div>
         <label className={labelClass}>
           Range{" "}
           <select
@@ -145,7 +166,7 @@ export function AgentUsageView({
           </select>
         </label>
       </div>
-      <p role="status" className="my-3 h-11 overflow-auto text-muted">
+      <p role="status" className="usage-status">
         {error ||
           (!data
             ? "Loading usage…"
@@ -155,12 +176,43 @@ export function AgentUsageView({
                 ? remote
                   ? "No usage synced yet. Connect token usage in desktop Settings to begin."
                   : "No usage yet. Enable providers in Settings to begin."
-                : "Usage reflects available local history.")}
+                : "")}
       </p>
-      <div className="h-16 text-[40px] tabular-nums">
-        {data ? format(metric === "cost" ? cost : tokens) : "—"}
+      <div className="usage-total">
+        <span className="usage-total-value">
+          {data ? format(metric === "cost" ? cost : tokens) : "—"}
+        </span>
+        <div>
+          <span>{metric === "cost" ? "Estimated API value" : "Processed tokens"}</span>
+          <p>
+            {metric === "cost"
+              ? "Based on standard API rates, not your subscription bill."
+              : "Includes input, cached input, cache writes and output."}
+          </p>
+        </div>
       </div>
-      <div className="min-h-[112px]">
+      <AgentChart
+        days={days}
+        metric={metric}
+        timeZone={timeZone}
+        series={agents.map((id) => ({
+          id,
+          name: label(id),
+          values: days.map((d) => amount(daily.get(`${id}:${d}`) ?? [])),
+        }))}
+      />
+      <div className="usage-section-heading">
+        <h2>By agent</h2>
+        <span>Usage in this period</span>
+      </div>
+      <div className="usage-agent-columns" aria-hidden="true">
+        <span>Agent</span>
+        <span>Sessions</span>
+        <span>Share</span>
+        <span>Tokens</span>
+        <span>API estimate</span>
+      </div>
+      <div className="usage-agents min-h-[112px]">
         {(data ? agents : ["claude", "codex"]).map((a) => {
           const rows = hours.filter((h) => h.provider === a),
             value = amount(rows),
@@ -203,17 +255,7 @@ export function AgentUsageView({
           );
         })}
       </div>
-      <AgentChart
-        days={days}
-        metric={metric}
-        timeZone={timeZone}
-        series={agents.map((id) => ({
-          id,
-          name: label(id),
-          values: days.map((d) => amount(daily.get(`${id}:${d}`) ?? [])),
-        }))}
-      />
-      <dl className="my-6 grid grid-cols-[repeat(3,1fr)] gap-4 max-[600px]:grid-cols-2">
+      <dl className="usage-facts">
         {[
           ["Processed tokens", tokens],
           ["Cached input", hours.reduce((n, h) => n + h.cacheRead, 0)],
@@ -230,8 +272,15 @@ export function AgentUsageView({
           </div>
         ))}
       </dl>
-      <div className={controlsClass}>
-        <h2>Breakdown</h2>
+      <div className="usage-section-heading usage-breakdown-heading">
+        <div>
+          <h2>Breakdown</h2>
+          <p>
+            {by === "model"
+              ? "Models ranked by estimated API cost."
+              : "Daily totals, newest first."}
+          </p>
+        </div>
         <label className={labelClass}>
           Group by{" "}
           <select aria-label="Group by" value={by} onChange={(e) => setBy(e.target.value)}>
@@ -244,27 +293,42 @@ export function AgentUsageView({
         <table className="w-full table-fixed border-collapse text-left max-[600px]:text-[12px]">
           <thead>
             <tr>
-              <th className={`${cell} w-[48%]`}>{by === "model" ? "Model" : "Day"}</th>
-              <th className={`${cell} w-[28%]`}>Tokens</th>
-              <th className={`${cell} w-[24%]`}>API estimate</th>
+              <th scope="col" className={`${cell} w-[48%]`}>
+                {by === "model" ? "Model" : "Day"}
+              </th>
+              <th scope="col" className={`${cell} w-[28%]`}>
+                Tokens
+              </th>
+              <th
+                scope="col"
+                className={`${cell} w-[24%]`}
+                aria-sort={by === "model" ? "descending" : undefined}
+              >
+                API estimate
+              </th>
             </tr>
           </thead>
           <tbody>
             {keys.map((k) => {
-              const rows = hours.filter((h) => (by === "model" ? h.model : day(h)) === k);
+              const rows = groups.get(k)!;
               return (
                 <tr key={k}>
-                  <th className={`break-words ${cell}`}>
+                  <th scope="row" className={`break-words ${cell}`}>
                     {by === "model" ? (
                       <button
                         className={detailAction}
-                        aria-label={`${k} details`}
+                        aria-label={`${modelName(k)} details`}
                         onClick={(event) =>
-                          setDetail({ kind: "model", id: k, name: k, animate: event.detail > 0 })
+                          setDetail({
+                            kind: "model",
+                            id: k,
+                            name: modelName(k),
+                            animate: event.detail > 0,
+                          })
                         }
                       >
-                        <AgentMark icon={modelIcon(k)} name={k} />
-                        <span className="min-w-0 [overflow-wrap:anywhere]">{k}</span>
+                        <AgentMark icon={modelIcon(k)} name={modelName(k)} />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{modelName(k)}</span>
                       </button>
                     ) : (
                       k

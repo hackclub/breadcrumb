@@ -1,7 +1,7 @@
 // Bundled 64px marks in public/app-icons, so viewing usage never requests third-party images.
 const AGENTS: Record<string, string> = {
   claude: "claude",
-  codex: "codex",
+  codex: "openai",
   grok: "grok",
   opencode: "opencode",
   antigravity: "antigravity",

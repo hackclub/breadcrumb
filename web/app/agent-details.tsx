@@ -4,6 +4,7 @@ import { estimate, processedTokens } from "../lib/agent-pricing";
 import { loadModelDetails, perMillion, type ModelDetails } from "../lib/model-details";
 import type { AgentHour } from "../lib/agent-usage-types";
 import { agentIcon, modelIcon } from "../lib/agent-icons";
+import { modelName } from "../lib/model-name";
 import { AgentMark } from "./agent-mark";
 
 export type DetailSelection = {
@@ -149,6 +150,9 @@ export function AgentDetails({
           ✕
         </button>
       </header>
+      {selection.kind === "model" && (
+        <p className="mt-2 mb-0 break-all text-[12px] text-muted">{selection.id}</p>
+      )}
       <dl className="my-6 grid grid-cols-2 gap-4 border-y border-line py-4">
         <div>
           <dt className="text-[12px] text-muted">Processed tokens</dt>
@@ -169,11 +173,16 @@ export function AgentDetails({
                   <button
                     className={action}
                     onClick={(event) =>
-                      onSelect({ kind: "model", id, name: id, animate: event.detail > 0 })
+                      onSelect({
+                        kind: "model",
+                        id,
+                        name: modelName(id),
+                        animate: event.detail > 0,
+                      })
                     }
                   >
-                    <AgentMark icon={modelIcon(id)} name={id} />
-                    <span className="break-all">{id}</span>
+                    <AgentMark icon={modelIcon(id)} name={modelName(id)} />
+                    <span className="break-words">{modelName(id)}</span>
                   </button>
                 </li>
               ))}

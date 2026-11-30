@@ -118,12 +118,12 @@ try {
       page.getByRole("button", { name: "Antigravity details", exact: true }),
     ).toBeVisible();
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.getByRole("button", { name: "gpt-5.4 details", exact: true }).click();
+    await page.getByRole("button", { name: "GPT-5.4 details", exact: true }).click();
     await expect(page.getByRole("dialog")).toHaveCSS("transform", "none");
     await page.getByRole("button", { name: "Close details" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.getByRole("button", { name: "gpt-5.4 details", exact: true }).focus();
+    await page.getByRole("button", { name: "GPT-5.4 details", exact: true }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog")).toHaveAttribute("data-motion", "false");
     await page.keyboard.press("Escape");
@@ -133,6 +133,40 @@ try {
     await page.screenshot({ path: `test-results/agents/portal-${width}.png`, fullPage: true });
     console.log(
       `Portal coding agents ${width}px: CLS=0; delayed usage, range changes and private session starts checked.`,
+    );
+    for (const theme of ["lights-out", "light"]) {
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
+      const chart = page.getByRole("img", { name: /^Daily .* by coding agent/ });
+      await chart.focus();
+      await page.keyboard.press("ArrowLeft");
+      await page
+        .locator(".usage-chart")
+        .screenshot({ path: `test-results/agents/chart-${theme}-${width}.png` });
+      await page.keyboard.press("Escape");
+    }
+    let releaseNavigation: (() => void) | undefined;
+    await page.route(/\/download(?:\?|$)/, async (route) => {
+      await new Promise<void>((resolve) => {
+        releaseNavigation = resolve;
+      });
+      await route.continue();
+    });
+    await page.getByRole("link", { name: "Download Breadcrumb", exact: true }).click();
+    await expect(page.locator("#nprogress .bar")).toBeVisible();
+    await expect.poll(() => Boolean(releaseNavigation)).toBe(true);
+    releaseNavigation!();
+    await page.waitForURL(origin + "/download");
+    await expect(page.locator("#nprogress")).toHaveCount(0);
+    await page.getByRole("link", { name: "Download Breadcrumb", exact: true }).click();
+    await expect(page.locator("#nprogress")).toHaveCount(0);
+    await page.unroute(/\/download(?:\?|$)/);
+    await page.goBack();
+    await page.waitForURL(origin + "/agents");
+    await expect(page.locator("#nprogress")).toHaveCount(0);
+    console.log(
+      `Navigation ${width}px: NProgress starts during a delayed route, finishes on arrival, ignores the current page, and clears after Back.`,
     );
     await context.close();
   }

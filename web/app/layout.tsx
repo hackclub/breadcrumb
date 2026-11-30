@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { NavigationProgress } from "./navigation-progress";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { PerformanceInsights } from "./performance-insights";
@@ -26,6 +28,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         {children}
         <WebMotion />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <PerformanceInsights />
       </body>
     </html>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { ProgressLink } from "./navigation-progress";
 import { BrandIcon } from "../lib/brand";
 import { applyTheme, readTheme, themes, type Theme } from "../lib/theme";
 
@@ -56,14 +57,14 @@ export function SiteHeader({
     <header
       className={`flex items-stretch justify-between border-b border-line text-[12px] text-muted ${wrap.header}`}
     >
-      <a
+      <ProgressLink
         className={`mr-auto inline-flex shrink-0 items-center gap-2.5 py-[23px] text-[18px] font-bold tracking-[-0.01em] text-ink max-[400px]:gap-[7px] max-[400px]:text-[15px] ${focusRing}`}
         href="/"
         aria-label="Breadcrumb home"
       >
         <BrandIcon size={25} className="size-[25px] shrink-0 max-[400px]:size-[22px]" />
         Breadcrumb
-      </a>
+      </ProgressLink>
       {nav && (
         // The current page's underline sits on the header's own rule.
         <nav
@@ -78,21 +79,21 @@ export function SiteHeader({
                 </span>
               )}
               {group.map((link) => (
-                <a
+                <ProgressLink
                   key={link.href}
                   href={link.href}
                   className={`flex items-center border-b-2 border-transparent text-[12px] whitespace-nowrap text-muted hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent aria-[current=page]:border-ink aria-[current=page]:text-ink ${wrap.link}`}
                   aria-current={isCurrent(path, link.href) ? "page" : undefined}
                 >
                   {link.label}
-                </a>
+                </ProgressLink>
               ))}
             </div>
           ))}
         </nav>
       )}
       <div className="flex shrink-0 items-center gap-4 py-[23px] max-[720px]:gap-2 max-[400px]:gap-1">
-        <a
+        <ProgressLink
           href="/download"
           className={`inline-flex items-center gap-1.5 text-[12px] text-secondary hover:text-ink max-[600px]:h-7 max-[600px]:w-6 max-[600px]:justify-center ${focusRing}`}
           aria-label="Download Breadcrumb"
@@ -103,7 +104,7 @@ export function SiteHeader({
             ↓
           </span>
           <span className="max-[600px]:hidden">Download</span>
-        </a>
+        </ProgressLink>
         {nav && signedIn ? (
           <AccountMenu path={path} theme={theme} onTheme={chooseTheme} />
         ) : (
@@ -122,12 +123,12 @@ export function SiteHeader({
             </select>
             {nav && (
               // Home keeps its sign-in form near the bottom of the page.
-              <a
+              <ProgressLink
                 className={`text-[12px] whitespace-nowrap text-muted hover:text-ink ${focusRing}`}
                 href={path === "/" ? "#sign-in" : "/?next=" + encodeURIComponent(path)}
               >
                 Sign in
-              </a>
+              </ProgressLink>
             )}
           </>
         )}
@@ -248,7 +249,7 @@ function AccountMenu({
           aria-label="Account"
         >
           {accountPages.map((page) => (
-            <a
+            <ProgressLink
               key={page.href}
               href={page.href}
               role="menuitem"
@@ -260,7 +261,7 @@ function AccountMenu({
               {isCurrent(path, page.href) && (
                 <span className="size-1.5 rounded-full bg-ink" aria-hidden="true" />
               )}
-            </a>
+            </ProgressLink>
           ))}
           <div className="mx-1 my-1 h-px bg-line" role="separator" />
           <div role="group" aria-labelledby={id + "-theme"}>

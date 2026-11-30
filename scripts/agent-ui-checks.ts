@@ -33,7 +33,7 @@ export async function checkAgentDetails(page: Page) {
   await page.getByRole("button", { name: "Claude Code details", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: "Claude Code", exact: true })).toBeVisible();
-  await dialog.getByRole("button", { name: "claude-sonnet-4-6", exact: true }).click();
+  await dialog.getByRole("button", { name: "Claude Sonnet 4.6", exact: true }).click();
   await expect(dialog.getByText("Could not load model details.", { exact: false })).toBeVisible();
   await dialog.getByRole("button", { name: "Retry model details" }).click();
   await expect(dialog.getByText("1,000,000 tokens", { exact: true })).toBeVisible();
@@ -44,19 +44,39 @@ export async function checkAgentDetails(page: Page) {
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await page.getByLabel("Group by", { exact: true }).selectOption("model");
-  await page.getByRole("button", { name: "gpt-5.4 details", exact: true }).click();
+  await page.getByRole("button", { name: "GPT-5.4 details", exact: true }).click();
   await expect(
     dialog.getByText("This model is not listed on OpenRouter.", { exact: false }),
   ).toBeVisible();
   await dialog.getByRole("button", { name: "Close details" }).click();
   await expect(dialog).toHaveCount(0);
   expect(requests).toBe(2);
-  await expect(page.getByRole("button", { name: "gpt-5.4 details", exact: true })).toBeFocused();
+  await expect(page.getByRole("button", { name: "GPT-5.4 details", exact: true })).toBeFocused();
+  const costs = await page.locator(".agent-table tbody tr td:last-child").allTextContents();
+  const priced = costs
+    .filter((value) => value !== "Unpriced")
+    .map((value) => Number(value.replace(/[^0-9.]/g, "")));
+  expect(priced).toEqual([...priced].sort((a, b) => b - a));
+  await expect(
+    page.locator(".agent-row").filter({ hasText: "Codex" }).locator("img"),
+  ).toHaveAttribute("src", "/app-icons/openai.png");
   const chart = page.getByRole("img", { name: /^Daily .* by coding agent/ });
   await expect(chart.locator("path")).toHaveCount(2);
   await chart.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("status").filter({ hasText: "Claude Code" })).toBeVisible();
+  const plot = await chart.boundingBox();
+  expect(plot).not.toBeNull();
+  for (const fraction of [0.1, 0.9]) {
+    await chart.hover({ position: { x: Math.max(55, plot!.width * fraction), y: 90 } });
+    const tooltip = page.locator(".usage-chart-tooltip");
+    await expect(tooltip).toBeVisible();
+    const bounds = await tooltip.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(plot!.x);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(plot!.x + plot!.width + 1);
+  }
+  await page.mouse.move(plot!.x + 2, plot!.y + 2);
+  await expect(page.locator(".usage-chart-tooltip")).toHaveCount(0);
   await page.getByRole("button", { name: "Claude Code", exact: true }).click();
   await expect(chart.locator("path")).toHaveCount(1);
   await page.getByRole("button", { name: "Claude Code", exact: true }).click();

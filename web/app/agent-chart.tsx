@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { curveMonotoneX, line, max, scaleLinear, scalePoint } from "d3";
+import { curveLinear, line, max, scaleLinear, scalePoint } from "d3";
 
 export type AgentSeries = { id: string; name: string; values: number[] };
 const compact = (n: number) =>
@@ -54,15 +54,15 @@ export function AgentChart({
   const path = line<number>()
     .x((_, i) => x(i)!)
     .y((d) => y(d))
-    .curve(curveMonotoneX);
+    .curve(curveLinear);
   const ticks = y.ticks(4);
   const decimals = Math.min(
     6,
-    Math.max(2, -Math.floor(Math.log10((ticks[1] ?? 1) - (ticks[0] ?? 0)))),
+    Math.max(0, -Math.floor(Math.log10((ticks[1] ?? 1) - (ticks[0] ?? 0)))),
   );
   const axisValue = (value: number) =>
     metric === "cost"
-      ? `$${value < 1000 ? value.toFixed(decimals) : compact(value)}`
+      ? `$${value < 1000 ? (value === 0 ? "0" : value.toFixed(decimals)) : compact(value)}`
       : compact(value);
   const format = (value: number) =>
     metric === "cost"
@@ -79,26 +79,45 @@ export function AgentChart({
     ];
   }, [days.length, width]);
   const current = active === null ? null : Math.min(active, days.length - 1);
+  const tooltipWidth = Math.min(224, width - 16);
+  const anchor = current === null ? 0 : (x(current) ?? left);
+  const tooltipLeft = Math.max(
+    8,
+    Math.min(
+      width - tooltipWidth - 8,
+      anchor + 16 + tooltipWidth <= width - 8 ? anchor + 16 : anchor - tooltipWidth - 16,
+    ),
+  );
+  const tooltipRows =
+    current === null
+      ? []
+      : visible
+          .filter((s) => (s.values[current] ?? 0) > 0)
+          .sort((a, b) => (b.values[current] ?? 0) - (a.values[current] ?? 0));
+  const tooltipTotal =
+    current === null ? 0 : visible.reduce((n, s) => n + (s.values[current] ?? 0), 0);
   return (
-    <div className="my-7">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="m-0 text-[15px] font-semibold">
-          {metric === "cost" ? "Daily API estimate" : "Daily processed tokens"}
-        </h2>
-        <span className="w-[150px] text-right text-[11px] text-muted">
-          {ready ? timeZone.replaceAll("_", " ") : ""}
-        </span>
+    <div className="usage-chart">
+      <div className="usage-chart-heading">
+        <h2>{metric === "cost" ? "Daily API estimate" : "Daily processed tokens"}</h2>
+        <span>{ready ? timeZone.replaceAll("_", " ") : ""}</span>
       </div>
-      <div ref={container} className="relative h-[240px]">
+      <div ref={container} className="usage-chart-plot">
         <svg
           className="block h-full w-full rounded-md focus-visible:outline-2 focus-visible:outline-accent"
           viewBox={`0 0 ${width} ${height}`}
+          preserveAspectRatio="none"
           role="img"
           tabIndex={0}
           aria-label={`Daily ${metric} by coding agent. Use left and right arrow keys to explore dates.`}
           onPointerMove={(event) => {
             const bounds = event.currentTarget.getBoundingClientRect();
             const at = ((event.clientX - bounds.left) * width) / bounds.width;
+            const atY = ((event.clientY - bounds.top) * height) / bounds.height;
+            if (at < left - 8 || at > right + 8 || atY < 8 || atY > bottom + 8) {
+              setActive(null);
+              return;
+            }
             setActive(
               Math.max(
                 0,
@@ -136,7 +155,7 @@ export function AgentChart({
                 y1={y(value)}
                 y2={y(value)}
                 stroke="var(--line)"
-                strokeDasharray={value ? "3 5" : undefined}
+                strokeOpacity={value ? 0.65 : 1}
               />
               <text
                 x={left - 9}
@@ -204,29 +223,34 @@ export function AgentChart({
           )}
         </svg>
         {current !== null && current >= 0 && (
-          <div
-            className="pointer-events-none absolute top-0 z-10 max-w-[calc(100%_-_60px)] rounded-lg border border-line bg-bg px-3 py-2 text-[12px] shadow-lg"
-            style={x(current)! > width / 2 ? { left: 60 } : { right: 8 }}
-            role="status"
-          >
-            <p className="m-0 mb-1 font-semibold">{dateLabel(days[current])}</p>
-            {series.map((s, i) =>
-              muted.has(s.id) ? null : (
-                <div key={s.id} className="flex justify-between gap-4">
-                  <span style={{ color: seriesColor(s.id, i) }}>{s.name}</span>
+          <div className="usage-chart-tooltip" style={{ left: tooltipLeft, top: 12 }} role="status">
+            <header>
+              <time dateTime={days[current]}>{dateLabel(days[current])}</time>
+              <strong>{format(tooltipTotal)}</strong>
+            </header>
+            {tooltipRows.length ? (
+              tooltipRows.map((s) => (
+                <div key={s.id} className="usage-tooltip-row">
+                  <span>
+                    <span
+                      className="usage-series-dot"
+                      style={{ background: seriesColor(s.id, series.indexOf(s)) }}
+                    />
+                    {s.name}
+                  </span>
                   <span>{format(s.values[current] ?? 0)}</span>
                 </div>
-              ),
+              ))
+            ) : (
+              <span className="text-muted">No usage recorded</span>
             )}
           </div>
         )}
       </div>
-      <div className="mt-3 flex min-h-[18px] flex-wrap gap-x-4 gap-y-2" aria-label="Chart series">
+      <div className="usage-chart-legend" aria-label="Chart series">
         {series.map((s, i) => (
           <button
             key={s.id}
-            className="inline-flex items-center gap-1.5 rounded-md bg-transparent p-0 text-[12px] font-normal text-secondary hover:bg-transparent hover:text-ink aria-pressed:opacity-100"
-            style={{ opacity: muted.has(s.id) ? 0.45 : 1 }}
             aria-pressed={!muted.has(s.id)}
             onClick={() =>
               setMuted((previous) => {
@@ -237,13 +261,13 @@ export function AgentChart({
               })
             }
           >
-            <span className="size-2 rounded-full" style={{ background: seriesColor(s.id, i) }} />
+            <span className="usage-series-dot" style={{ background: seriesColor(s.id, i) }} />
             {s.name}
           </button>
         ))}
       </div>
-      <p className="mt-3 mb-0 text-[11px] text-muted">
-        Select a legend item to show or hide an agent.
+      <p className="usage-chart-note">
+        Select an agent to show or hide it. Hover over the chart to explore a day.
       </p>
     </div>
   );
