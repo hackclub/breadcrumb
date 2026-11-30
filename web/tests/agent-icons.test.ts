@@ -15,8 +15,9 @@ test("agents and model families map to bundled icons", () => {
   ])
     expect(modelIcon(model)).toBe(`/app-icons/${icon}.png`);
   expect(modelIcon("example-model")).toBeNull();
-  for (const id of ["claude", "codex", "grok", "opencode", "antigravity"])
+  for (const id of ["claude", "grok", "opencode", "antigravity"])
     expect(agentIcon(id)).toBe(`/app-icons/${id}.png`);
+  expect(agentIcon("codex")).toBe("/app-icons/openai.png");
   expect(agentIcon("example-cli")).toBeNull();
   const paths = [
     ...["claude", "codex", "grok", "opencode", "antigravity"].map(agentIcon),
