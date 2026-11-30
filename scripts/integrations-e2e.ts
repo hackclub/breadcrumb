@@ -177,10 +177,57 @@ try {
     await expect(page.getByText("Deleted 1 screenshot.")).toBeVisible();
     expect(deleted).toEqual([captureId]);
     await expect(page.getByRole("heading", { name: "No uploaded screenshots" })).toBeVisible();
+
+    // Delete all remains available before the gallery loads and during an older-upload scan.
+    for (const duringScan of [false, true]) {
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      let deleteCalls = 0;
+      await page.route("**/api/v1/screenshots?*", async (route) => {
+        if (!duringScan) await pending;
+        await route.fulfill({
+          json: {
+            entries: [{ id: captureId, date: "2026-01-02T12:00:00Z" }],
+            nextCursor: "",
+            complete: false,
+          },
+        });
+      });
+      await page.route("**/api/v1/screenshots/index", async (route) => {
+        await pending;
+        await route.fulfill({ json: { checked: 100, done: false } });
+      });
+      await page.route("**/api/v1/screenshots/delete", async (route) => {
+        expect(route.request().postDataJSON()).toEqual({ all: true });
+        deleteCalls++;
+        if (deleteCalls === 1) {
+          await route.fulfill({ json: { deleted: 0, more: true, checked: 200 } });
+        } else {
+          await route.fulfill({ json: { deleted: 1, more: false } });
+        }
+      });
+      await page.goto(origin + "/screenshots");
+      if (duringScan)
+        await expect(page.getByRole("status")).toContainText("Looking for screenshots");
+      const deleteAll = page.getByRole("button", { name: "Delete all screenshots", exact: true });
+      await expect(deleteAll).toBeEnabled();
+      await deleteAll.click();
+      if (duringScan) {
+        await expect(page.getByRole("status")).toContainText("Preparing to delete");
+        expect(deleteCalls).toBe(0);
+      }
+      release();
+      await expect(page.getByText("Deleted 1 screenshot.")).toBeVisible();
+      await expect(page.getByRole("heading", { name: "No uploaded screenshots" })).toBeVisible();
+      await expect(page.getByRole("button", { name: /^Open screenshot from / })).toHaveCount(0);
+      expect(deleteCalls).toBe(2);
+    }
     await page.close();
   }
   console.log(
-    "Passed: desktop/mobile device names and last use, connection withdrawal, screenshot viewer, explicit link creation, expiry choice, link revocation, selection and deletion, and no horizontal overflow.",
+    "Passed: desktop/mobile device names and last use, connection withdrawal, screenshot viewer, explicit link creation, expiry choice, link revocation, selection and deletion, delete all during loading and scanning, and no horizontal overflow.",
   );
 } finally {
   await browser.close();

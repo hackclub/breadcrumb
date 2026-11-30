@@ -256,8 +256,12 @@ export class Screenshots {
       );
     return { deleted };
   }
-  /** Deletes up to 50 of the newest screenshots. Call again while more remain. */
+  /** Prepares older uploads, then deletes up to 50 screenshots per call. */
   async removeAll(owner: string, participant: string) {
+    if (!(await this.progress(participant)).done) {
+      const progress = await this.reindex(participant);
+      if (!progress.done) return { deleted: 0, more: true, checked: progress.checked };
+    }
     const page = await this.list(participant, "", 50);
     const { deleted } = await this.remove(
       owner,

@@ -349,7 +349,7 @@ export function openAPI() {
           operationId: "deleteScreenshots",
           summary: "Delete uploaded screenshots and keep their captures",
           description:
-            "Send up to 50 ids, or all: true to delete the newest 50 and repeat while more is true. Share links for deleted screenshots stop working.",
+            "Send up to 50 ids, or all: true to prepare older uploads and delete up to 50 screenshots per call. Repeat while more is true. An optional checked count reports preparation progress. Share links for deleted screenshots stop working.",
           security: session,
           requestBody: body({
             ids: { type: "array", items: { type: "string", format: "uuid" }, maxItems: 50 },
@@ -357,7 +357,11 @@ export function openAPI() {
           }),
           responses: responses({
             type: "object",
-            properties: { deleted: { type: "integer" }, more: { type: "boolean" } },
+            properties: {
+              deleted: { type: "integer" },
+              more: { type: "boolean" },
+              checked: { type: "integer" },
+            },
           }),
         },
       },
