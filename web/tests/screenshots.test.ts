@@ -155,6 +155,39 @@ test("the desktop app can tell which clip screenshots were deleted on the web", 
   assert.equal((await status(Array.from({ length: 101 }, () => asked[0]))).status, 400);
 });
 
+test("delete all prepares an incomplete index and deletes every page without a separate scan", async () => {
+  const { store, screenshots, ingest } = fixture();
+  for (let n = 1; n <= 105; n++) await ingest(capture(n, n, image));
+  // Include an older inline screenshot with no index or ref entry.
+  await store.create(
+    `captures/${identity.id}/${id(106)}.json`,
+    Buffer.from(
+      JSON.stringify({
+        participant: identity.id,
+        upload: capture(106, 106, image),
+      }),
+    ),
+  );
+  assert.deepEqual(await screenshots.removeAll("owner", identity.id), {
+    deleted: 0,
+    more: true,
+    checked: 100,
+  });
+  assert.equal((await store.list("images/")).keys.length, 1);
+  let deleted = 0;
+  for (let calls = 0; ; calls++) {
+    assert.ok(calls < 5, "deletion must finish");
+    const result = await screenshots.removeAll("owner", identity.id);
+    deleted += result.deleted;
+    if (!result.more) break;
+  }
+  assert.equal(deleted, 106);
+  assert.equal((await store.list("images/")).keys.length, 0);
+  assert.equal((await screenshots.list(identity.id)).entries.length, 0);
+  assert.equal(store.data.has(`captures/${identity.id}/${id(106)}.json`), true);
+  assert.deepEqual(await screenshots.removeAll("owner", identity.id), { deleted: 0, more: false });
+});
+
 test("stale index entries can be deleted, far-future dates still list, and shares match any ID case", async () => {
   const { store, screenshots, ingest } = fixture();
   await ingest(capture(1, 100, image));

@@ -51,37 +51,45 @@ export function ScreenshotLibrary() {
     [hours, setHours] = useState("24"),
     [link, setLink] = useState(""),
     [busy, setBusy] = useState(false),
+    [allPending, setAllPending] = useState(false),
     [status, setStatus] = useState(""),
     [error, setError] = useState("");
   const viewer = useRef<HTMLDialogElement>(null);
+  const generation = useRef(0);
+  const scanRequest = useRef<Promise<any> | null>(null);
 
-  async function firstPage() {
+  async function firstPage(version: number) {
     const page = await call(`screenshots?limit=${PAGE}`);
+    if (generation.current !== version) return page.complete as boolean;
     setShots(page.entries);
     setCursor(page.nextCursor);
     return page.complete as boolean;
   }
   useEffect(() => {
     let active = true;
+    const version = generation.current;
+    const current = () => active && generation.current === version;
     (async () => {
       try {
-        const complete = await firstPage();
+        const complete = await firstPage(version);
+        if (!current()) return;
         call("shares")
-          .then((value) => active && setShares(value.entries))
-          .catch(() => active && setShares([]));
+          .then((value) => current() && setShares(value.entries))
+          .catch(() => current() && setShares([]));
         if (complete) return;
         // Screenshots synced before this page existed are found once, a page at a time.
         setScanned(0);
         for (;;) {
-          const progress = await call("screenshots/index", "POST", {});
-          if (!active) return;
+          scanRequest.current = call("screenshots/index", "POST", {});
+          const progress = await scanRequest.current;
+          if (!current()) return;
           setScanned(progress.checked);
           if (progress.done) break;
         }
-        await firstPage();
-        if (active) setScanned(null);
+        await firstPage(version);
+        if (current()) setScanned(null);
       } catch (caught) {
-        if (active) setError(caught instanceof Error ? caught.message : String(caught));
+        if (current()) setError(caught instanceof Error ? caught.message : String(caught));
       }
     })();
     return () => {
@@ -144,18 +152,30 @@ export function ScreenshotLibrary() {
       )
     )
       return;
+    // Hand the scan over to deletion and ignore gallery responses already in flight.
+    generation.current++;
+    setAllPending(true);
+    setScanned(null);
+    setStatus("Preparing to delete all screenshots…");
     await run(async () => {
+      await scanRequest.current?.catch(() => {});
       let deleted = 0;
       for (;;) {
         const result = await call("screenshots/delete", "POST", { all: true });
         deleted += result.deleted;
-        setStatus(`Deleting… ${plural(deleted)} so far.`);
+        setStatus(
+          result.checked !== undefined
+            ? `Preparing to delete all screenshots… ${result.checked.toLocaleString()} captures checked.`
+            : `Deleting… ${plural(deleted)} so far.`,
+        );
         if (!result.more) break;
       }
       setShots([]);
       setCursor("");
       setSelected(new Set());
       setShares((value) => (value ? [] : value));
+      close();
+      setAllPending(false);
       setStatus(`Deleted ${plural(deleted)}.`);
     });
   }
@@ -179,8 +199,6 @@ export function ScreenshotLibrary() {
     });
   }
 
-  if (error && shots === null)
-    return <p className="rounded-[18px] bg-surface p-7 text-sm text-danger">{error}</p>;
   return (
     <div className="pb-16">
       <div className="sticky top-0 z-10 -mx-2 mb-1 flex flex-wrap items-center gap-2 bg-bg/90 px-2 py-3 backdrop-blur">
@@ -207,12 +225,8 @@ export function ScreenshotLibrary() {
             </button>
           </>
         )}
-        {selected.size === 0 && !!shots?.length && (
-          <button
-            className={danger}
-            disabled={busy || scanned !== null}
-            onClick={() => void removeAll()}
-          >
+        {(shots === null || !!shots.length || scanned !== null || allPending) && (
+          <button className={danger} disabled={busy} onClick={() => void removeAll()}>
             Delete all screenshots
           </button>
         )}
