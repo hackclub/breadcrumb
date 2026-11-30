@@ -213,5 +213,593 @@
     "aliases": ["T3 Code", "T3 Code (Alpha)", "com.t3tools.t3code"],
     "icon": "/app-icons/t3-code.png",
     "source": "https://github.com/pingdotgg/t3code"
+  },
+  {
+    "id": "tor-browser",
+    "name": "Tor Browser",
+    "aliases": ["Tor Browser", "org.torproject.torbrowser"],
+    "icon": "/app-icons/tor-browser.png",
+    "source": "https://www.torproject.org"
+  },
+  {
+    "id": "vlc",
+    "name": "VLC",
+    "aliases": ["VLC", "org.videolan.vlc"],
+    "icon": "/app-icons/vlc.png",
+    "source": "https://www.videolan.org/vlc/"
+  },
+  {
+    "id": "qbittorrent",
+    "name": "qBittorrent",
+    "aliases": ["qBittorrent", "org.qbittorrent.qBittorrent"],
+    "icon": "/app-icons/qbittorrent.png",
+    "source": "https://www.qbittorrent.org"
+  },
+  {
+    "id": "raycast",
+    "name": "Raycast",
+    "aliases": ["Raycast", "com.raycast.macos"],
+    "icon": "/app-icons/raycast.png",
+    "source": "https://www.raycast.com"
+  },
+  {
+    "id": "localsend",
+    "name": "LocalSend",
+    "aliases": ["LocalSend", "org.localsend.localsendApp"],
+    "icon": "/app-icons/localsend.png",
+    "source": "https://localsend.org"
+  },
+  {
+    "id": "parallels",
+    "name": "Parallels Desktop",
+    "aliases": ["Parallels Desktop", "com.parallels.desktop.console"],
+    "icon": "/app-icons/parallels.png",
+    "source": "https://www.parallels.com/products/desktop/"
+  },
+  {
+    "id": "lookout",
+    "name": "Lookout",
+    "aliases": ["Lookout", "com.hackclub.lookout"],
+    "icon": "/app-icons/lookout.png",
+    "source": "https://lookout.hackclub.com"
+  },
+  {
+    "id": "gpg-keychain",
+    "name": "GPG Keychain",
+    "aliases": ["GPG Keychain", "org.gpgtools.gpgkeychain"],
+    "icon": "/app-icons/gpg-keychain.png",
+    "source": "https://gpgtools.org"
+  },
+  {
+    "id": "droppy",
+    "name": "Droppy",
+    "aliases": ["Droppy", "iordv.Droppy"],
+    "icon": "/app-icons/droppy.png",
+    "source": "https://getdroppy.app"
+  },
+  {
+    "id": "flighty",
+    "name": "Flighty",
+    "aliases": ["Flighty", "com.flightyapp.flighty"],
+    "icon": "/app-icons/flighty.png",
+    "source": "https://flighty.com"
+  },
+  {
+    "id": "whatsapp",
+    "name": "WhatsApp",
+    "aliases": ["WhatsApp", "\u200eWhatsApp", "net.whatsapp.WhatsApp"],
+    "icon": "/app-icons/whatsapp.png",
+    "source": "https://www.whatsapp.com"
+  },
+  {
+    "id": "codexbar",
+    "name": "CodexBar",
+    "aliases": ["CodexBar", "com.steipete.codexbar"],
+    "icon": "/app-icons/codexbar.png",
+    "source": "https://github.com/steipete/CodexBar"
+  },
+  {
+    "id": "ublock-origin-lite",
+    "name": "uBlock Origin Lite",
+    "aliases": ["uBlock Origin Lite", "net.raymondhill.uBlock-Origin-Lite"],
+    "icon": "/app-icons/ublock-origin-lite.png",
+    "source": "https://github.com/gorhill/uBlock"
+  },
+  {
+    "id": "screen-share",
+    "name": "Screen Share",
+    "aliases": ["Screen Share", "cn.com.nd.pmcast"],
+    "icon": "/app-icons/screen-share.png",
+    "source": "bundle:cn.com.nd.pmcast"
+  },
+  {
+    "id": "lockdown-browser-oem",
+    "name": "LockDown Browser OEM",
+    "aliases": ["LockDown Browser OEM", "com.Respondus.LockDownBrowserOEM"],
+    "icon": "/app-icons/lockdown-browser-oem.png",
+    "source": "https://web.respondus.com/he/lockdownbrowser/"
+  },
+  {
+    "id": "firefox",
+    "name": "Firefox",
+    "aliases": ["Firefox", "org.mozilla.firefox"],
+    "icon": "/app-icons/firefox.png",
+    "source": "https://www.firefox.com"
+  },
+  {
+    "id": "pipeline",
+    "name": "Pipeline",
+    "aliases": ["Pipeline", "net.3kh0.pipeline"],
+    "icon": "/app-icons/pipeline.png",
+    "source": "bundle:net.3kh0.pipeline"
+  },
+  {
+    "id": "tailscale",
+    "name": "Tailscale",
+    "aliases": ["Tailscale", "io.tailscale.ipn.macsys"],
+    "icon": "/app-icons/tailscale.png",
+    "source": "https://tailscale.com"
+  },
+  {
+    "id": "slack",
+    "name": "Slack",
+    "aliases": ["Slack", "com.tinyspeck.slackmacgap"],
+    "icon": "/app-icons/slack.png",
+    "source": "https://slack.com"
+  },
+  {
+    "id": "lockdown-browser",
+    "name": "LockDown Browser",
+    "aliases": ["LockDown Browser", "com.Respondus.LockDownBrowser"],
+    "icon": "/app-icons/lockdown-browser.png",
+    "source": "https://web.respondus.com/he/lockdownbrowser/"
+  },
+  {
+    "id": "feedback-assistant",
+    "name": "Feedback Assistant",
+    "aliases": ["Feedback Assistant", "com.apple.appleseed.FeedbackAssistant"],
+    "icon": "/app-icons/feedback-assistant.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "adobe-creative-cloud",
+    "name": "Adobe Creative Cloud",
+    "aliases": ["Adobe Creative Cloud", "CCXProcess", "com.adobe.CCXProcess"],
+    "icon": "/app-icons/adobe-creative-cloud.png",
+    "source": "https://www.adobe.com/creativecloud.html"
+  },
+  {
+    "id": "breadcrumb",
+    "name": "Breadcrumb",
+    "aliases": ["Breadcrumb", "app.rewind.local"],
+    "icon": "/app-icons/breadcrumb.png",
+    "source": "https://github.com/hackclub/breadcrumb"
+  },
+  {
+    "id": "pixel-buds",
+    "name": "Pixel Buds",
+    "aliases": ["Pixel Buds", "net.imput.helium.app.ckdjfcfapbgminighllemapmpdlpihia"],
+    "icon": "/app-icons/pixel-buds.png",
+    "source": "https://mypixelbuds.google.com"
+  },
+  {
+    "id": "siri",
+    "name": "Siri",
+    "aliases": ["Siri", "com.apple.siri.launcher"],
+    "icon": "/app-icons/siri.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "music",
+    "name": "Music",
+    "aliases": ["Music", "com.apple.Music"],
+    "icon": "/app-icons/music.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "find-my",
+    "name": "Find My",
+    "aliases": ["Find My", "FindMy", "com.apple.findmy"],
+    "icon": "/app-icons/find-my.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "quicktime-player",
+    "name": "QuickTime Player",
+    "aliases": ["QuickTime Player", "com.apple.QuickTimePlayerX"],
+    "icon": "/app-icons/quicktime-player.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "chess",
+    "name": "Chess",
+    "aliases": ["Chess", "com.apple.Chess"],
+    "icon": "/app-icons/chess.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "games",
+    "name": "Games",
+    "aliases": ["Games", "com.apple.games"],
+    "icon": "/app-icons/games.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "photo-booth",
+    "name": "Photo Booth",
+    "aliases": ["Photo Booth", "com.apple.PhotoBooth"],
+    "icon": "/app-icons/photo-booth.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "books",
+    "name": "Books",
+    "aliases": ["Books", "com.apple.iBooksX"],
+    "icon": "/app-icons/books.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "weather",
+    "name": "Weather",
+    "aliases": ["Weather", "com.apple.weather"],
+    "icon": "/app-icons/weather.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "notes",
+    "name": "Notes",
+    "aliases": ["Notes", "com.apple.Notes"],
+    "icon": "/app-icons/notes.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "image-capture",
+    "name": "Image Capture",
+    "aliases": ["Image Capture", "com.apple.Image_Capture"],
+    "icon": "/app-icons/image-capture.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "home",
+    "name": "Home",
+    "aliases": ["Home", "com.apple.Home"],
+    "icon": "/app-icons/home.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "freeform",
+    "name": "Freeform",
+    "aliases": ["Freeform", "com.apple.freeform"],
+    "icon": "/app-icons/freeform.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "siri-ai",
+    "name": "Siri AI",
+    "aliases": ["Siri AI", "com.apple.campo"],
+    "icon": "/app-icons/siri-ai.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "passwords",
+    "name": "Passwords",
+    "aliases": ["Passwords", "com.apple.Passwords"],
+    "icon": "/app-icons/passwords.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "news",
+    "name": "News",
+    "aliases": ["News", "com.apple.news"],
+    "icon": "/app-icons/news.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "textedit",
+    "name": "TextEdit",
+    "aliases": ["TextEdit", "com.apple.TextEdit"],
+    "icon": "/app-icons/textedit.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "podcasts",
+    "name": "Podcasts",
+    "aliases": ["Podcasts", "com.apple.podcasts"],
+    "icon": "/app-icons/podcasts.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "tv",
+    "name": "TV",
+    "aliases": ["TV", "com.apple.TV"],
+    "icon": "/app-icons/tv.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "apps",
+    "name": "Apps",
+    "aliases": ["Apps", "com.apple.apps.launcher"],
+    "icon": "/app-icons/apps.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "stocks",
+    "name": "Stocks",
+    "aliases": ["Stocks", "com.apple.stocks"],
+    "icon": "/app-icons/stocks.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "dictionary",
+    "name": "Dictionary",
+    "aliases": ["Dictionary", "com.apple.Dictionary"],
+    "icon": "/app-icons/dictionary.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "contacts",
+    "name": "Contacts",
+    "aliases": ["Contacts", "com.apple.AddressBook"],
+    "icon": "/app-icons/contacts.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "time-machine",
+    "name": "Time Machine",
+    "aliases": ["Time Machine", "com.apple.backup.launcher"],
+    "icon": "/app-icons/time-machine.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "font-book",
+    "name": "Font Book",
+    "aliases": ["Font Book", "com.apple.FontBook"],
+    "icon": "/app-icons/font-book.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "facetime",
+    "name": "FaceTime",
+    "aliases": ["FaceTime", "com.apple.FaceTime"],
+    "icon": "/app-icons/facetime.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "shortcuts",
+    "name": "Shortcuts",
+    "aliases": ["Shortcuts", "com.apple.shortcuts"],
+    "icon": "/app-icons/shortcuts.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "maps",
+    "name": "Maps",
+    "aliases": ["Maps", "com.apple.Maps"],
+    "icon": "/app-icons/maps.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "mission-control",
+    "name": "Mission Control",
+    "aliases": ["Mission Control", "com.apple.exposelauncher"],
+    "icon": "/app-icons/mission-control.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "stickies",
+    "name": "Stickies",
+    "aliases": ["Stickies", "com.apple.Stickies"],
+    "icon": "/app-icons/stickies.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "photos",
+    "name": "Photos",
+    "aliases": ["Photos", "com.apple.Photos"],
+    "icon": "/app-icons/photos.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "messages",
+    "name": "Messages",
+    "aliases": ["Messages", "com.apple.MobileSMS"],
+    "icon": "/app-icons/messages.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "iphone-mirroring",
+    "name": "iPhone Mirroring",
+    "aliases": ["iPhone Mirroring", "com.apple.ScreenContinuity"],
+    "icon": "/app-icons/iphone-mirroring.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "calculator",
+    "name": "Calculator",
+    "aliases": ["Calculator", "com.apple.calculator"],
+    "icon": "/app-icons/calculator.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "voice-memos",
+    "name": "Voice Memos",
+    "aliases": ["Voice Memos", "VoiceMemos", "com.apple.VoiceMemos"],
+    "icon": "/app-icons/voice-memos.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "journal",
+    "name": "Journal",
+    "aliases": ["Journal", "com.apple.journal"],
+    "icon": "/app-icons/journal.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "image-playground",
+    "name": "Image Playground",
+    "aliases": ["Image Playground", "com.apple.GenerativePlaygroundApp"],
+    "icon": "/app-icons/image-playground.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "reminders",
+    "name": "Reminders",
+    "aliases": ["Reminders", "com.apple.reminders"],
+    "icon": "/app-icons/reminders.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "app-store",
+    "name": "App Store",
+    "aliases": ["App Store", "com.apple.AppStore"],
+    "icon": "/app-icons/app-store.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "phone",
+    "name": "Phone",
+    "aliases": ["Phone", "com.apple.mobilephone"],
+    "icon": "/app-icons/phone.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "clock",
+    "name": "Clock",
+    "aliases": ["Clock", "com.apple.clock"],
+    "icon": "/app-icons/clock.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "automator",
+    "name": "Automator",
+    "aliases": ["Automator", "com.apple.Automator"],
+    "icon": "/app-icons/automator.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "tips",
+    "name": "Tips",
+    "aliases": ["Tips", "com.apple.helpviewer"],
+    "icon": "/app-icons/tips.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "calendar",
+    "name": "Calendar",
+    "aliases": ["Calendar", "com.apple.iCal"],
+    "icon": "/app-icons/calendar.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "airport-utility",
+    "name": "AirPort Utility",
+    "aliases": ["AirPort Utility", "com.apple.airport.airportutility"],
+    "icon": "/app-icons/airport-utility.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "voiceover-utility",
+    "name": "VoiceOver Utility",
+    "aliases": ["VoiceOver Utility", "com.apple.VoiceOverUtility"],
+    "icon": "/app-icons/voiceover-utility.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "screenshot",
+    "name": "Screenshot",
+    "aliases": ["Screenshot", "com.apple.screenshot.launcher"],
+    "icon": "/app-icons/screenshot.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "grapher",
+    "name": "Grapher",
+    "aliases": ["Grapher", "com.apple.grapher"],
+    "icon": "/app-icons/grapher.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "audio-midi-setup",
+    "name": "Audio MIDI Setup",
+    "aliases": ["Audio MIDI Setup", "com.apple.audio.AudioMIDISetup"],
+    "icon": "/app-icons/audio-midi-setup.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "screen-sharing",
+    "name": "Screen Sharing",
+    "aliases": ["Screen Sharing", "com.apple.ScreenSharing"],
+    "icon": "/app-icons/screen-sharing.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "system-information",
+    "name": "System Information",
+    "aliases": ["System Information", "com.apple.SystemProfiler"],
+    "icon": "/app-icons/system-information.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "print-center",
+    "name": "Print Center",
+    "aliases": ["Print Center", "com.apple.printcenter"],
+    "icon": "/app-icons/print-center.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "migration-assistant",
+    "name": "Migration Assistant",
+    "aliases": ["Migration Assistant", "com.apple.MigrateAssistant"],
+    "icon": "/app-icons/migration-assistant.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "script-editor",
+    "name": "Script Editor",
+    "aliases": ["Script Editor", "com.apple.ScriptEditor2"],
+    "icon": "/app-icons/script-editor.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "colorsync-utility",
+    "name": "ColorSync Utility",
+    "aliases": ["ColorSync Utility", "com.apple.ColorSyncUtility"],
+    "icon": "/app-icons/colorsync-utility.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "console",
+    "name": "Console",
+    "aliases": ["Console", "com.apple.Console"],
+    "icon": "/app-icons/console.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "disk-utility",
+    "name": "Disk Utility",
+    "aliases": ["Disk Utility", "com.apple.DiskUtility"],
+    "icon": "/app-icons/disk-utility.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "bluetooth-file-exchange",
+    "name": "Bluetooth File Exchange",
+    "aliases": ["Bluetooth File Exchange", "com.apple.BluetoothFileExchange"],
+    "icon": "/app-icons/bluetooth-file-exchange.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "digital-color-meter",
+    "name": "Digital Color Meter",
+    "aliases": ["Digital Color Meter", "com.apple.DigitalColorMeter"],
+    "icon": "/app-icons/digital-color-meter.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+  },
+  {
+    "id": "magnifier",
+    "name": "Magnifier",
+    "aliases": ["Magnifier", "com.apple.Magnifier"],
+    "icon": "/app-icons/magnifier.png",
+    "source": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
   }
 ]

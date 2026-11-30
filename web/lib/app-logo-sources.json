@@ -15,7 +15,12 @@
     "grok": "grok-icon.svg",
     "opencode": "opencode-icon.svg",
     "antigravity": "antigravity.svg",
-    "gemini": "google-gemini-icon.svg"
+    "gemini": "google-gemini-icon.svg",
+    "firefox": "firefox.svg",
+    "slack": "slack-icon.svg",
+    "tailscale": "tailscale.svg",
+    "tor-browser": "tor-browser.svg",
+    "whatsapp": "whatsapp-icon.svg"
   },
   "official": {
     "helium": {
@@ -72,14 +77,120 @@
       "source": "https://www.notion.com/product/calendar"
     },
     "cleanshot": {
-      "url": "https://cleanshot.com/_nuxt/logo_3x.Bh63cpiH.png",
+      "url": "https://cdn.hackclub.com/01a22d21-ba70-7b3b-bd76-0ddb3b0505c5/clipboard-image-1796053497.png",
       "source": "https://cleanshot.com"
+    },
+    "codexbar": {
+      "url": "https://raw.githubusercontent.com/steipete/CodexBar/a26ca57b518667a659d69524c473af2735069612/docs/icon.png",
+      "source": "https://github.com/steipete/CodexBar"
+    },
+    "localsend": {
+      "url": "https://raw.githubusercontent.com/localsend/localsend/44f48f18a5503c43873570ff489d27ff1983e198/app/assets/img/logo-256.png",
+      "source": "https://github.com/localsend/localsend"
+    },
+    "lookout": {
+      "url": "https://raw.githubusercontent.com/hackclub/lookout/fc330c30c28916cbb5a327ba7c0a6934be378177/clients/native/assets/app-icon.png",
+      "source": "https://github.com/hackclub/lookout"
+    },
+    "qbittorrent": {
+      "url": "https://raw.githubusercontent.com/qbittorrent/qBittorrent/7502f6cfa6d62579a8ec372d068bde0b947a28c8/dist/unix/menuicons/128x128/apps/qbittorrent.png",
+      "source": "https://github.com/qbittorrent/qBittorrent"
+    },
+    "obs": {
+      "url": "https://raw.githubusercontent.com/obsproject/obs-studio/6b658101861d406e6e5c0e2d3c99fa094a0bfde4/frontend/cmake/linux/icons/obs-logo-256.png",
+      "source": "https://github.com/obsproject/obs-studio"
+    },
+    "ublock-origin-lite": {
+      "url": "https://raw.githubusercontent.com/gorhill/uBlock/44e9c60956c3ab280cb809f8b15515a3384f46d3/platform/mv3/extension/img/icon_128.png",
+      "source": "https://github.com/gorhill/uBlock"
+    },
+    "droppy": {
+      "url": "https://getdroppy.app/assets/brand/droppy-icon-default-180.png",
+      "source": "https://getdroppy.app"
+    },
+    "books": {
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/58/33/db/5833dbdb-b7fd-4638-f028-dec268a4ab8b/booksCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg",
+      "source": "https://apps.apple.com/us/app/apple-books/id364709193?uo=4"
     }
   },
   "bundled": {
     "settings": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
     "mail": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
     "preview": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
-    "activity-monitor": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
+    "activity-monitor": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "vlc": "https://www.videolan.org/vlc/",
+    "raycast": "https://www.raycast.com",
+    "parallels": "https://www.parallels.com/products/desktop/",
+    "gpg-keychain": "https://gpgtools.org",
+    "flighty": "https://flighty.com",
+    "screen-share": "bundle:cn.com.nd.pmcast",
+    "lockdown-browser-oem": "https://web.respondus.com/he/lockdownbrowser/",
+    "pipeline": "bundle:net.3kh0.pipeline",
+    "lockdown-browser": "https://web.respondus.com/he/lockdownbrowser/",
+    "feedback-assistant": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "adobe-creative-cloud": "https://www.adobe.com/creativecloud.html",
+    "breadcrumb": "https://github.com/hackclub/breadcrumb",
+    "pixel-buds": "https://mypixelbuds.google.com",
+    "siri": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "music": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "find-my": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "quicktime-player": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "chess": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "games": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "photo-booth": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "weather": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "notes": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "image-capture": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "home": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "freeform": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "siri-ai": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "passwords": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "news": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "textedit": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "podcasts": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "tv": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "apps": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "stocks": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "dictionary": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "contacts": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "time-machine": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "font-book": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "facetime": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "shortcuts": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "maps": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "mission-control": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "stickies": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "photos": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "messages": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "iphone-mirroring": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "calculator": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "voice-memos": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "journal": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "image-playground": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "reminders": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "app-store": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "phone": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "clock": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "automator": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "tips": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "calendar": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "airport-utility": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "voiceover-utility": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "screenshot": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "grapher": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "audio-midi-setup": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "screen-sharing": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "system-information": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "print-center": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "migration-assistant": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "script-editor": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "colorsync-utility": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "console": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "disk-utility": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "bluetooth-file-exchange": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "digital-color-meter": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "magnifier": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "finder": "https://www.apple.com/macos/",
+    "iina": "https://iina.io"
   }
 }

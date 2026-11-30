@@ -1,4 +1,4 @@
-const monochrome = new Set(["codex", "openai", "grok", "github-desktop", "opencode"]);
+const monochrome = new Set(["codex", "openai", "grok", "github-desktop", "opencode", "tailscale"]);
 export function isMonochromeMark(path: string) {
   return monochrome.has(
     path
