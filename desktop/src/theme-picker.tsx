@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { applyTheme, readTheme, themes, type Theme } from "../../web/lib/theme";
 export function ThemePicker() {
   const [theme, setTheme] = useState(readTheme);
+  const id = useId();
   return (
-    <label className="setting-row">
-      <span>Theme</span>
+    <div className="setting-row">
+      <span>
+        <label htmlFor={id}>Theme</label>
+      </span>
       <select
+        id={id}
         aria-label="Theme"
         value={theme}
         onChange={(event) => {
@@ -20,6 +24,6 @@ export function ThemePicker() {
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }

@@ -73,15 +73,26 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     </section>
   );
 }
-function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+function Row({
+  label,
+  hint,
+  children,
+  htmlFor,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+  htmlFor?: string;
+}) {
+  const Container = htmlFor ? "div" : "label";
   return (
-    <label className="setting-row">
+    <Container className="setting-row">
       <span>
-        {label}
+        {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label}
         {hint && <small>{hint}</small>}
       </span>
       {children}
-    </label>
+    </Container>
   );
 }
 
@@ -112,8 +123,9 @@ export function SettingsPage({
   const field = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     setDraft({ ...draft, [key]: value });
   const select = (key: keyof typeof choices, label: string, hint?: string) => (
-    <Row label={label} hint={hint}>
+    <Row label={label} hint={hint} htmlFor={`setting-${key}`}>
       <select
+        id={`setting-${key}`}
         aria-label={label}
         value={String(draft[key])}
         onChange={(e) => field(key, Number(e.target.value))}
