@@ -1,9 +1,11 @@
 # Application icons
 
-These 64px PNGs were extracted from locally installed application bundles for identifying those applications in Breadcrumb's activity dashboard. Application names, logos, and trademarks belong to their respective owners; they are not relicensed under Breadcrumb's AGPL license. Official project links and bundle/name aliases are recorded in `web/lib/app-seed.json`.
+These bundled 64px PNGs identify applications across operating systems. Flat brand marks come from [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 collection); the pinned revision and SVG filenames are recorded in `web/lib/app-logo-sources.json`. Rebuild them with `bun run --cwd web scripts/app-logos.ts`. Application names, logos, and trademarks belong to their respective owners. Official project links and bundle/name aliases are recorded in `web/lib/app-seed.json`.
+
+Apps without an upstream flat mark temporarily retain their bundled application icon. The private dashboard’s **App icon coverage** panel lists unknown apps and entries still needing flat artwork, with a copyable list of names and identifiers. It uses only the selected date range and does not publish app activity.
 
 Add a PNG and a catalog entry there, then run `bun --env-file=.env.local scripts/app-catalog.ts` from `web/` to update the PostgreSQL catalog. Icons are served from this website; viewing your activity does not request images from third-party icon services.
 
 ## Coding agents and model makers
 
-The coding-agent usage view marks each agent and model family with its maker's icon, resized to 64px from the official site's icon: `claude.png` (the orange spark from claude.com, without its tile), `openai.png` (openai.com, for GPT models), `grok.png` (grok.com), `opencode.png` (opencode.ai), `antigravity.png` (antigravity.google), `gemini.png` (gemini.google.com), `zai.png` (z.ai, for GLM models) and `inception.png` (inceptionlabs.ai, for Mercury models). Codex reuses `codex.png`. The mapping lives in `web/lib/agent-icons.ts`.
+The coding-agent view uses the same flat marks, with official-site fallbacks for `zai.png` (z.ai) and `inception.png` (inceptionlabs.ai). The mapping lives in `web/lib/agent-icons.ts`.

@@ -111,7 +111,15 @@ export function LocalDashboard() {
       </nav>
       {error && <p role="alert">{error}</p>}
       {view === "agents" ? (
-        <AgentUsageView loadUsage={loadUsage} />
+        <AgentUsageView
+          loadUsage={loadUsage}
+          openLink={async (url) => {
+            if (isNative) {
+              const { openUrl } = await import("@tauri-apps/plugin-opener");
+              await openUrl(url);
+            } else window.open(url, "_blank", "noopener,noreferrer");
+          }}
+        />
       ) : (
         <TimeDashboard days={days ?? []} loading={days === null} timeZone={timeZone} local />
       )}

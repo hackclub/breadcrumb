@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { PerformanceInsights } from "./performance-insights";
+import { WebMotion } from "./web-motion";
 import "./tailwind.css";
+import "./motion.css";
 import { themeScript } from "../lib/theme";
 export const metadata: Metadata = {
   title: "Breadcrumb",
@@ -23,6 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         {children}
+        <WebMotion />
         <PerformanceInsights />
       </body>
     </html>

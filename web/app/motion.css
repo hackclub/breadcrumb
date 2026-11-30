@@ -1,0 +1,67 @@
+/* Occasional dialogs: spatial continuity. Frequently used buttons: press feedback only. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --motion-modal-duration: 250ms;
+  --motion-press-duration: 120ms;
+}
+
+.agent-details[data-motion="true"] {
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: center;
+  transition:
+    opacity var(--motion-modal-duration) var(--ease-out),
+    transform var(--motion-modal-duration) var(--ease-out);
+}
+.agent-details[data-motion="true"]::backdrop {
+  opacity: 1;
+  transition: opacity var(--motion-modal-duration) var(--ease-out);
+}
+@starting-style {
+  .agent-details[data-motion="true"][open] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  .agent-details[data-motion="true"][open]::backdrop {
+    opacity: 0;
+  }
+}
+.agent-details[data-closing="true"] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+.agent-details[data-closing="true"]::backdrop {
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-input="pointer"] .portal button {
+    transition:
+      transform var(--motion-press-duration) var(--ease-out),
+      opacity var(--motion-press-duration) ease,
+      background-color var(--motion-press-duration) ease,
+      color var(--motion-press-duration) ease;
+  }
+  html[data-input="pointer"] .portal button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-modal-duration: 150ms;
+  }
+  .agent-details[data-motion="true"],
+  .agent-details[data-closing="true"] {
+    transform: none;
+    transition-property: opacity;
+  }
+  @starting-style {
+    .agent-details[data-motion="true"][open] {
+      transform: none;
+    }
+  }
+  html[data-input="pointer"] .portal button:active:not(:disabled) {
+    transform: none;
+    opacity: 0.8;
+  }
+}

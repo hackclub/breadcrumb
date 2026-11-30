@@ -1,0 +1,20 @@
+{
+  "revision": "875d71c5a8e4aa90a33f8b3ea15b8945de9cc183",
+  "logos": {
+    "telegram": "telegram.svg",
+    "spotify": "spotify-icon.svg",
+    "signal": "signal.svg",
+    "zoom": "zoom-icon.svg",
+    "vscode": "visual-studio-code.svg",
+    "safari": "safari.svg",
+    "github-desktop": "github-icon.svg",
+    "terminal": "terminal.svg",
+    "codex": "codex.svg",
+    "openai": "openai-icon.svg",
+    "claude": "claude-icon.svg",
+    "grok": "grok-icon.svg",
+    "opencode": "opencode-icon.svg",
+    "antigravity": "antigravity.svg",
+    "gemini": "google-gemini-icon.svg"
+  }
+}

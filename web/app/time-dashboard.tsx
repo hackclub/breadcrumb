@@ -9,6 +9,7 @@ import {
 } from "../lib/insights";
 import { appSeed, findApp, mergeApps, type AppEntry } from "../lib/apps";
 import { AppIcon } from "./app-icon";
+import { AppIconCoverage } from "./app-icon-coverage";
 import { activityName, activityDescription } from "../lib/activities";
 import { ActivityIcon } from "./activity-icon";
 import { buildTime, streak, weekly, STREAK_SECONDS } from "../lib/momentum";
@@ -907,6 +908,7 @@ export function TimeDashboard({
         sampled coverage; gaps can include sleep, pauses, or excluded apps. Visible context does not
         establish attention or productive work. Background apps are not added to focused time.
       </p>
+      <AppIconCoverage rows={pending ? [] : apps} catalog={catalog} loading={pending} />
     </div>
   );
 }

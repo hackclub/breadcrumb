@@ -1,4 +1,5 @@
 import { chromium, expect } from "@playwright/test";
+import { checkAgentDetails } from "./agent-ui-checks";
 const server = Bun.spawn(["bun", "run", "--cwd", "desktop", "dev"], {
   stdout: "ignore",
   stderr: "inherit",
@@ -26,6 +27,13 @@ try {
             const providers = [
               { id: "claude", name: "Claude Code", enabled: true, detected: true },
               { id: "codex", name: "Codex", enabled: true, detected: true },
+              ...((window as any).__fullRoster
+                ? [
+                    { id: "grok", name: "Grok Build", enabled: true, detected: true },
+                    { id: "opencode", name: "OpenCode", enabled: true, detected: true },
+                    { id: "antigravity", name: "Antigravity", enabled: true, detected: true },
+                  ]
+                : []),
             ];
             const hours = Array.from({ length: args.args.range }, (_, d) =>
               providers.map((p, i) => ({
@@ -39,7 +47,7 @@ try {
                   new Date().getDate() - d,
                   12,
                 ).toISOString(),
-                input: 10000,
+                input: 10000 * (1 + (d % 7)) * (i + 1),
                 cacheRead: 20000,
                 cacheWrite: 1000,
                 cacheWrite1h: 0,
@@ -91,6 +99,19 @@ try {
     );
     if (cls) console.log(JSON.stringify(await page.evaluate(() => (window as any).__agentShifts)));
     expect(cls).toBe(0);
+    await checkAgentDetails(page);
+    await page.evaluate(() => {
+      (window as any).__fullRoster = true;
+    });
+    await page.getByLabel("Range", { exact: true }).selectOption("7");
+    await expect(page.locator(".agent-row")).toHaveCount(5);
+    expect(
+      await page
+        .locator(".agent-row")
+        .first()
+        .locator("..")
+        .evaluate((node) => node.scrollHeight <= node.clientHeight),
+    ).toBe(true);
     console.log(
       `Coding agents ${width}px: CLS=${cls}; providers, ranges and daily breakdown checked.`,
     );
