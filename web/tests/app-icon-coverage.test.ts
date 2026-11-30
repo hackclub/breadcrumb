@@ -36,6 +36,11 @@ test("official and default Apple artwork resolves captured bundle IDs without re
     ["Mail", "com.apple.mail", "mail"],
     ["Preview", "com.apple.Preview", "preview"],
     ["System Settings", "com.apple.systempreferences", "settings"],
+    ["Notion Calendar", "notion-calendar", "notion-calendar"],
+    ["Mullvad VPN", "net.mullvad.vpn", "mullvad"],
+    ["Modrinth App", "ModrinthApp", "modrinth"],
+    ["CleanShot X", "pl.maketheweb.cleanshotx", "cleanshot"],
+    ["T3 Code (Alpha)", "com.t3tools.t3code", "t3-code"],
   ];
   for (const [name, id, catalogId] of apps) assert.equal(findApp(appSeed, name, id)?.id, catalogId);
   assert.deepEqual(
