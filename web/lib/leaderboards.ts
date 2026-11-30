@@ -1,3 +1,4 @@
+import { AgentLeaderboards, type SharedAgentStats } from "./agent-leaderboards";
 import type { Pool } from "pg";
 import { platformDB } from "./platform-db";
 import { z } from "zod";
@@ -11,6 +12,9 @@ export type LeaderboardRange = "7" | "30" | "all";
 export type LeaderboardPreferences = {
   enabled: boolean;
   shareApps: boolean;
+  shareAgentSpend: boolean;
+  shareAgentModels: boolean;
+  shareAgentHarnesses: boolean;
   profileReady: boolean;
 };
 export type LeaderboardEntry = {
@@ -30,6 +34,7 @@ export type Leaderboard = {
 };
 /** What a public profile shows: the same time, and apps, the person shares on the leaderboard. */
 export type ProfileStats = {
+  agents?: SharedAgentStats | null;
   /** The last seven UTC days, oldest first. */
   days: { day: string; seconds: number }[];
   weekSeconds: number;
@@ -46,7 +51,13 @@ export class LeaderboardError extends Error {
   }
 }
 const preferencesPatch = z
-  .object({ enabled: z.boolean().optional(), shareApps: z.boolean().optional() })
+  .object({
+    enabled: z.boolean().optional(),
+    shareApps: z.boolean().optional(),
+    shareAgentSpend: z.boolean().optional(),
+    shareAgentModels: z.boolean().optional(),
+    shareAgentHarnesses: z.boolean().optional(),
+  })
   .strict();
 const cursorSchema = z
   .object({
@@ -92,13 +103,25 @@ export class PostgresLeaderboards {
   async preferences(owner: string): Promise<LeaderboardPreferences> {
     const { rows } = await this.pool.query(
       `SELECT COALESCE(l.enabled,true) AS enabled, COALESCE(l.share_app_usage,false) AS "shareApps",
+       COALESCE(l.share_agent_spend,false) AS "shareAgentSpend",
+       COALESCE(l.share_agent_models,false) AS "shareAgentModels",
+       COALESCE(l.share_agent_harnesses,false) AS "shareAgentHarnesses",
        COALESCE(p.visibility='public',false) AS "profileReady"
        FROM breadcrumb_auth."user" u
        LEFT JOIN breadcrumb_profiles.profiles p ON p.owner_id=u.id
        LEFT JOIN breadcrumb_leaderboards.preferences l ON l.owner_id=u.id WHERE u.id=$1`,
       [owner],
     );
-    return rows[0] ?? { enabled: true, shareApps: false, profileReady: false };
+    return (
+      rows[0] ?? {
+        enabled: true,
+        shareApps: false,
+        shareAgentSpend: false,
+        shareAgentModels: false,
+        shareAgentHarnesses: false,
+        profileReady: false,
+      }
+    );
   }
   async savePreferences(
     owner: string,
@@ -122,14 +145,27 @@ export class PostgresLeaderboards {
       if (parsed.data.enabled && profile.rows[0]?.visibility !== "public")
         throw new LeaderboardError(409, "Reserve a public profile before joining the leaderboard.");
       await client.query(
-        `INSERT INTO breadcrumb_leaderboards.preferences AS current (owner_id,participant,enabled,share_app_usage)
-        VALUES ($1,$2,COALESCE($3,true),COALESCE($4,false)) ON CONFLICT (owner_id) DO UPDATE SET
-        enabled=COALESCE($3,current.enabled),share_app_usage=COALESCE($4,current.share_app_usage),updated_at=now()`,
-        [owner, participant, parsed.data.enabled, parsed.data.shareApps],
+        `INSERT INTO breadcrumb_leaderboards.preferences AS current (owner_id,participant,enabled,share_app_usage,share_agent_spend,share_agent_models,share_agent_harnesses)
+        VALUES ($1,$2,COALESCE($3,true),COALESCE($4,false),COALESCE($5,false),COALESCE($6,false),COALESCE($7,false)) ON CONFLICT (owner_id) DO UPDATE SET
+        enabled=COALESCE($3,current.enabled),share_app_usage=COALESCE($4,current.share_app_usage),share_agent_spend=COALESCE($5,current.share_agent_spend),share_agent_models=COALESCE($6,current.share_agent_models),share_agent_harnesses=COALESCE($7,current.share_agent_harnesses),updated_at=now()`,
+        [
+          owner,
+          participant,
+          parsed.data.enabled,
+          parsed.data.shareApps,
+          parsed.data.shareAgentSpend,
+          parsed.data.shareAgentModels,
+          parsed.data.shareAgentHarnesses,
+        ],
       );
       await client.query(
         `DELETE FROM breadcrumb_leaderboards.days d USING breadcrumb_leaderboards.preferences p
         WHERE p.owner_id=$1 AND d.participant=p.participant AND NOT p.enabled`,
+        [owner],
+      );
+      await client.query(
+        `DELETE FROM breadcrumb_leaderboards.agent_hours h USING breadcrumb_leaderboards.preferences p
+        WHERE p.owner_id=$1 AND h.participant=p.participant AND (NOT p.enabled OR NOT (p.share_agent_spend OR p.share_agent_models OR p.share_agent_harnesses))`,
         [owner],
       );
       await client.query("COMMIT");
@@ -308,7 +344,9 @@ export class PostgresLeaderboards {
       const day = dayOffset(since, i);
       return { day, seconds: byDay.get(day) ?? 0 };
     });
+    const agents = await new AgentLeaderboards(this.pool, this.now).profileStats(username);
     return {
+      ...(agents ? { agents } : {}),
       days,
       weekSeconds: days.reduce((sum, day) => sum + day.seconds, 0),
       totalSeconds: owner.totalSeconds,

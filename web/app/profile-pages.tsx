@@ -12,6 +12,8 @@ import type { ProfileStats } from "../lib/leaderboards";
 import { appSeed, type AppEntry } from "../lib/apps";
 import { duration } from "../lib/insights";
 import { AppIcon } from "./app-icon";
+import { AgentSharing } from "./agent-sharing";
+import { ProfileAgentStats } from "./profile-agent-stats";
 import { SiteHeader } from "./site-header";
 
 class ProfileError extends Error {
@@ -686,6 +688,7 @@ export function ProfileSettings({
                   </button>
                 </div>
                 {editor}
+                <AgentSharing />
               </>
             ) : (
               <ProfileDetails
@@ -867,6 +870,7 @@ function ProfileDetails({
         </nav>
       )}
       {stats && <Stats stats={stats} catalog={catalog} />}
+      {stats?.agents && <ProfileAgentStats stats={stats.agents} />}
     </>
   );
 }

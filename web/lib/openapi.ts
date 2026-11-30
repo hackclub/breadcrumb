@@ -89,7 +89,7 @@ export function openAPI() {
           operationId: "getAgentUsage",
           summary: "Read your private coding-agent usage",
           description:
-            "Hourly token aggregates only. No chats, session IDs or paths. Unknown models remain unpriced. Sessions count starts in each hour. Excluded from public profiles and leaderboards.",
+            "Hourly token aggregates only. No chats, session IDs or paths. Unknown models remain unpriced. Sessions count starts in each hour. Private by default. Totals, models and harnesses can be shared separately on a public profile; sharing totals enables spend ranking.",
           security: [{ oauth: ["agents:read"] }, { browserSession: [] }],
           parameters: [
             param(
@@ -285,11 +285,16 @@ export function openAPI() {
       "/api/v1/leaderboard": {
         get: {
           operationId: "getLeaderboard",
-          summary: "Rank public profiles by observed time",
+          summary: "Rank public profiles by observed time or shared API spend",
           security: [],
           description:
-            "Private profiles and opt-outs are excluded. Actual app usage appears only when separately shared. Ranges use UTC calendar dates.",
+            "Private profiles and opt-outs are excluded. Coding-agent totals require explicit sharing. Actual app usage appears only when separately shared. Ranges use UTC calendar dates.",
           parameters: [
+            param(
+              "kind",
+              { type: "string", enum: ["time", "agents"], default: "time" },
+              "Ranking by observed time or estimated API spend in USD.",
+            ),
             param(
               "range",
               { type: "string", enum: ["7", "30", "all"], default: "7" },
@@ -311,7 +316,15 @@ export function openAPI() {
             required: ["range", "entries", "nextCursor", "updatedAt"],
             properties: {
               range: { type: "string" },
-              entries: { type: "array", items: { $ref: "#/components/schemas/LeaderboardEntry" } },
+              entries: {
+                type: "array",
+                items: {
+                  oneOf: [
+                    { $ref: "#/components/schemas/LeaderboardEntry" },
+                    { $ref: "#/components/schemas/AgentLeaderboardEntry" },
+                  ],
+                },
+              },
               nextCursor: { type: "string" },
               updatedAt: { type: ["string", "null"], format: "date-time" },
             },
@@ -327,9 +340,15 @@ export function openAPI() {
         },
         patch: {
           operationId: "updateLeaderboardPreferences",
-          summary: "Hide or share your public-profile time and app usage",
+          summary: "Choose public time, app usage and coding-agent data",
           security: session,
-          requestBody: body({ enabled: { type: "boolean" }, shareApps: { type: "boolean" } }),
+          requestBody: body({
+            enabled: { type: "boolean" },
+            shareApps: { type: "boolean" },
+            shareAgentSpend: { type: "boolean" },
+            shareAgentModels: { type: "boolean" },
+            shareAgentHarnesses: { type: "boolean" },
+          }),
           responses: responses(object),
         },
       },
@@ -368,9 +387,14 @@ export function openAPI() {
       "/api/v1/leaderboard/refresh": {
         post: {
           operationId: "refreshLeaderboard",
-          summary: "Index one bounded page of your shared time",
+          summary: "Index one bounded page of your shared time or coding-agent history",
+          description:
+            "Coding-agent backfill covers up to 93 days of synced history. Later ingests keep shared totals current. Repeat with nextCursor until done.",
           security: session,
-          requestBody: body({ cursor: { type: "string" } }),
+          requestBody: body({
+            kind: { type: "string", enum: ["time", "agents"], default: "time" },
+            cursor: { type: "string" },
+          }),
           responses: responses({
             type: "object",
             properties: {
@@ -499,6 +523,18 @@ export function openAPI() {
                 },
               },
             },
+          },
+        },
+        AgentLeaderboardEntry: {
+          type: "object",
+          required: ["rank", "username", "displayName", "profileURL", "cost"],
+          properties: {
+            rank: { type: "integer" },
+            username: { type: "string" },
+            displayName: { type: "string" },
+            profileURL: { type: "string" },
+            avatarURL: { type: "string" },
+            cost: { type: "number", minimum: 0, description: "Estimated API spend in USD." },
           },
         },
         LeaderboardEntry: {

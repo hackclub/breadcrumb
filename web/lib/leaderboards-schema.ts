@@ -9,6 +9,22 @@ CREATE TABLE IF NOT EXISTS breadcrumb_leaderboards.preferences (
   total_seconds double precision NOT NULL DEFAULT 0 CHECK (total_seconds >= 0),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE breadcrumb_leaderboards.preferences ADD COLUMN IF NOT EXISTS share_agent_spend boolean NOT NULL DEFAULT false;
+ALTER TABLE breadcrumb_leaderboards.preferences ADD COLUMN IF NOT EXISTS share_agent_models boolean NOT NULL DEFAULT false;
+ALTER TABLE breadcrumb_leaderboards.preferences ADD COLUMN IF NOT EXISTS share_agent_harnesses boolean NOT NULL DEFAULT false;
+-- Only aggregate numbers and public model/harness identifiers; never projects or chats.
+CREATE TABLE IF NOT EXISTS breadcrumb_leaderboards.agent_hours (
+  participant text NOT NULL REFERENCES breadcrumb_leaderboards.preferences(participant) ON DELETE CASCADE,
+  source text NOT NULL,
+  hour timestamptz NOT NULL,
+  revision bigint NOT NULL,
+  cost double precision NOT NULL CHECK (cost >= 0),
+  tokens double precision NOT NULL CHECK (tokens >= 0),
+  breakdown jsonb NOT NULL CHECK (jsonb_typeof(breakdown)='array'),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (participant,source,hour)
+);
+CREATE INDEX IF NOT EXISTS leaderboard_agents_window ON breadcrumb_leaderboards.agent_hours(hour,participant) INCLUDE(cost);
 CREATE TABLE IF NOT EXISTS breadcrumb_leaderboards.days (
   participant text NOT NULL REFERENCES breadcrumb_leaderboards.preferences(participant) ON DELETE CASCADE,
   day date NOT NULL,

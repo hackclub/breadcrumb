@@ -58,6 +58,9 @@ try {
   assert.deepEqual(await repo.preferences(ids[0]), {
     enabled: true,
     shareApps: false,
+    shareAgentSpend: false,
+    shareAgentModels: false,
+    shareAgentHarnesses: false,
     profileReady: true,
   });
   await repo.write(participants[0], [day("2026-11-20", 100)]);

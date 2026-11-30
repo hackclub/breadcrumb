@@ -9,6 +9,9 @@ import { PostgresProfiles, type Profile } from "../../lib/profiles";
 import { profilesSchema } from "../../lib/profiles-schema";
 import { PostgresLeaderboards } from "../../lib/leaderboards";
 import { leaderboardsSchema } from "../../lib/leaderboards-schema";
+import { AgentLeaderboards } from "../../lib/agent-leaderboards";
+import type { AgentSnapshot } from "../../lib/agents";
+import type { LeaderboardPreferences } from "../../lib/leaderboards";
 import type { AppEntry } from "../../lib/apps";
 
 export async function profileUIFixture(connection: string, baseURL: string, secret: string) {
@@ -48,6 +51,9 @@ export async function profileUIFixture(connection: string, baseURL: string, secr
   }
   await pool.query(profilesSchema);
   await pool.query(leaderboardsSchema);
+  await pool.query(
+    `CREATE SCHEMA IF NOT EXISTS breadcrumb_integrations; CREATE TABLE IF NOT EXISTS breadcrumb_integrations.limits(id text PRIMARY KEY,started_at timestamptz NOT NULL,requests integer NOT NULL)`,
+  );
   const leaderboards = new PostgresLeaderboards(pool);
   return {
     /** Shares two hours today, all in one app, the way a synced desktop would. */
@@ -66,6 +72,21 @@ export async function profileUIFixture(connection: string, baseURL: string, secr
           apps: [{ name: app.name, id: app.id, seconds: 7200 }],
         },
       ]);
+    },
+    async shareAgents(
+      owner: string,
+      snapshots: AgentSnapshot[],
+      preferences: Partial<LeaderboardPreferences> = {
+        shareAgentSpend: true,
+        shareAgentModels: true,
+        shareAgentHarnesses: true,
+      },
+    ) {
+      await ensureOwner(owner);
+      const participant = createHash("sha256").update(`${owner}@example.invalid`).digest("hex");
+      await leaderboards.ensureParticipant(participant, owner);
+      await leaderboards.savePreferences(owner, participant, preferences);
+      await new AgentLeaderboards(pool).write(participant, snapshots);
     },
     async cookies(owner: string) {
       await ensureOwner(owner);
@@ -92,6 +113,9 @@ export async function profileUIFixture(connection: string, baseURL: string, secr
     },
     async close() {
       for (const owner of owners) {
+        await pool.query("DELETE FROM breadcrumb_integrations.limits WHERE id=$1", [
+          owner + ":browser",
+        ]);
         await pool.query('DELETE FROM breadcrumb_auth."user" WHERE id=$1', [owner]);
         await pool.query("DELETE FROM breadcrumb_profiles.avatar_garbage WHERE key=$1", [
           key(owner),

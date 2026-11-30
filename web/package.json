@@ -20,7 +20,7 @@
     "integrations:migrate": "bun scripts/integrations-migrate.ts",
     "leaderboards:migrate": "bun scripts/leaderboards-migrate.ts",
     "leaderboards:backfill": "bun scripts/leaderboards-backfill.ts",
-    "test:leaderboards": "bun scripts/leaderboards-smoke.ts",
+    "test:leaderboards": "bun scripts/leaderboards-smoke.ts && bun scripts/agent-leaderboards-smoke.ts",
     "test:integrations": "bun scripts/integrations-smoke.ts",
     "test:database-load": "bun scripts/database-load.ts",
     "test:agents:backends": "bun scripts/agents-smoke.ts"
