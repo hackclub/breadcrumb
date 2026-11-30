@@ -1,3 +1,4 @@
+import { AgentLeaderboards } from "./agent-leaderboards";
 import { validateAgentSnapshots, type AgentIndex } from "./agents";
 import { R2AgentIndex } from "./agents-r2";
 import { smallJSON, APIProblem, problem } from "./api-http";
@@ -250,6 +251,8 @@ export class Service {
         const snapshots = validateAgentSnapshots(await smallJSON(req, 512 * 1024));
         const index: AgentIndex = this.analytics ?? new R2AgentIndex(this.store);
         await index.writeAgents(account!.id, snapshots);
+        if (this.env.DATABASE_URL)
+          await new AgentLeaderboards(platformDB()).write(account!.id, snapshots);
         return Response.json({ accepted: snapshots.length });
       }
       if (path === "/healthz" && method === "GET")

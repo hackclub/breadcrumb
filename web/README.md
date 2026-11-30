@@ -107,6 +107,10 @@ An indexed PostgreSQL daily aggregate powers public reads; leaderboard requests 
 
 `bun run test:leaderboards` requires `LEADERBOARD_TEST_DATABASE_URL` pointing to a disposable local `breadcrumb_leaderboards_test` database. CI checks participation defaults, privacy withdrawal, app permissions, pagination, retries and accounting. Leaderboard time is estimated observed coverage, not a productive-work score or proof of effort.
 
+The Coding agents tab ranks people by estimated API spend in USD. Coding-agent sharing starts private: totals, model names and harnesses each have a separate control under Edit profile and on the leaderboard. Sharing totals also enables the spend ranking; model and harness lists omit costs when totals are hidden. Private profiles and leaderboard opt-outs remain excluded. Projects, prompts and chats never enter the public index.
+
+Enabling coding-agent sharing backfills up to 93 days of available synced history, in bounded pages. Later hourly ingests keep it current, with device revisions replacing earlier values, including downward corrections. All-time rankings and profile totals cover the indexed shared history. Unknown models contribute tokens but no estimated spend. Run `leaderboards:migrate` before deploying this change; `test:leaderboards` also checks coding-agent privacy, cost rankings, ties and corrections.
+
 ## Database load and connection budgets
 
 Profiles, app catalog, integrations, and leaderboard queries share one module-level PostgreSQL pool rather than creating a pool per feature. The default is three app connections plus two auth connections per warm instance. Optional PostgreSQL analytics owns a separate two-connection pool so its migration/close lifecycle stays isolated. Fluid Compute is enabled; pool lifecycle hooks close idle connections before suspension. Standard PostgreSQL also works outside Vercel.

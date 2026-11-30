@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AppIcon } from "../app-icon";
 import { appSeed, type AppEntry } from "../../lib/apps";
+import { AgentSharing } from "../agent-sharing";
 import { duration } from "../../lib/insights";
 
 type Entry = {
@@ -10,6 +11,7 @@ type Entry = {
   displayName: string;
   avatarURL?: string;
   seconds: number;
+  cost?: number;
   apps?: { name: string; id?: string; seconds: number }[];
 };
 type Page = { entries: Entry[]; nextCursor: string; updatedAt?: string };
@@ -76,6 +78,7 @@ function Avatar({ entry }: { entry: Entry }) {
 }
 
 export function Leaderboard() {
+  const [kind, setKind] = useState("time");
   const [range, setRange] = useState("7");
   const [cursors, setCursors] = useState([""]);
   const [page, setPage] = useState<Page | null>(null);
@@ -93,7 +96,7 @@ export function Leaderboard() {
   const refreshController = useRef<AbortController | null>(null);
   const refreshCursor = useRef("");
   const [notice, setNotice] = useState("");
-  const previous = useRef({ range, cursor: "" });
+  const previous = useRef({ kind, range, cursor: "" });
   const cursor = cursors.at(-1) || "";
 
   useEffect(() => {
@@ -125,13 +128,16 @@ export function Leaderboard() {
   }, []);
   useEffect(() => {
     const controller = new AbortController();
-    const changed = previous.current.range !== range || previous.current.cursor !== cursor;
-    previous.current = { range, cursor };
+    const changed =
+      previous.current.kind !== kind ||
+      previous.current.range !== range ||
+      previous.current.cursor !== cursor;
+    previous.current = { kind, range, cursor };
     if (changed) {
       setLoading(true);
       setPage(null);
     }
-    const query = new URLSearchParams({ range, limit: String(pageSize) });
+    const query = new URLSearchParams({ kind, range, limit: String(pageSize) });
     if (cursor) query.set("cursor", cursor);
     fetch(`/api/v1/leaderboard?${query}`, { cache: "no-store", signal: controller.signal })
       .then(responseData)
@@ -149,7 +155,7 @@ export function Leaderboard() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [range, cursor, refresh]);
+  }, [kind, range, cursor, refresh]);
   useEffect(() => {
     const timer = setInterval(() => {
       if (!document.hidden) setRefresh((value) => value + 1);
@@ -157,6 +163,11 @@ export function Leaderboard() {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const refresh = () => setRefresh((value) => value + 1);
+    window.addEventListener("agent-sharing-changed", refresh);
+    return () => window.removeEventListener("agent-sharing-changed", refresh);
+  }, []);
   useEffect(() => () => refreshController.current?.abort(), []);
   /** Rebuilds shared time from the start; "Try again" resumes where a failed run stopped. */
   async function refreshSharedTime(resume = false) {
@@ -217,6 +228,7 @@ export function Leaderboard() {
         }),
       );
       setPreferences(value);
+      window.dispatchEvent(new Event("leaderboard-sharing-changed"));
       setNotice(value.enabled ? "Saved." : "You're hidden from the leaderboard.");
       setRefresh((value) => value + 1);
       if (value.enabled && (!preferences?.enabled || (value.shareApps && !preferences?.shareApps)))
@@ -235,6 +247,10 @@ export function Leaderboard() {
     }
   }
 
+  const tableRow =
+    kind === "agents"
+      ? "grid grid-cols-[26px_minmax(0,1fr)_120px] items-center gap-3.5 narrow:grid-cols-[20px_minmax(0,1fr)_80px] narrow:gap-2"
+      : row;
   return (
     <div className="pt-16 pb-12 narrow:pt-9">
       <div className="mb-8">
@@ -242,7 +258,7 @@ export function Leaderboard() {
           Keep good company.
         </h1>
         <p className="m-0 max-w-[480px] text-[16px] text-secondary">
-          See where the community spends its time, and discover the apps people use along the way.
+          Explore the community’s shared activity and coding-agent usage.
         </p>
       </div>
       <section
@@ -316,9 +332,33 @@ export function Leaderboard() {
           )}
         </p>
       </section>
+      <AgentSharing />
+      <div className="mt-7 flex gap-5 border-b border-line" aria-label="Leaderboard category">
+        {[
+          { value: "time", label: "Activity" },
+          { value: "agents", label: "Coding agents" },
+        ].map((tab) => (
+          <button
+            key={tab.value}
+            className="rounded-none border-b-2 border-transparent bg-transparent px-0 py-3 text-[14px] text-muted aria-pressed:border-ink aria-pressed:text-ink"
+            aria-pressed={kind === tab.value}
+            onClick={() => {
+              if (kind === tab.value) return;
+              setKind(tab.value);
+              setCursors([""]);
+              setLoading(true);
+              setPage(null);
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
       <section className="relative pt-8" aria-label="Community leaderboard" aria-busy={loading}>
         <div className="mb-3.5 flex items-center justify-between gap-4 narrow:flex-col narrow:items-start narrow:gap-3">
-          <h2 className="m-0 text-[18px] font-semibold">Time together</h2>
+          <h2 className="m-0 text-[18px] font-semibold">
+            {kind === "agents" ? "Estimated API spend" : "Time together"}
+          </h2>
           <div
             className="flex gap-0.5 rounded-[6px] bg-surface p-[3px] narrow:w-full"
             aria-label="Leaderboard time range"
@@ -342,92 +382,121 @@ export function Leaderboard() {
           </div>
         </div>
         <p className="mt-0 mb-[26px] min-h-[34px] text-[11px] text-subtle">
-          Estimated observed time, with overlapping activity counted once. This is not a measure of
-          productive work.
+          {kind === "agents"
+            ? "Ranked by estimated API spend in USD, highest first. Standard API rates may differ from actual bills. Only shared totals are included."
+            : "Estimated observed time, with overlapping activity counted once. This is not a measure of productive work."}
         </p>
         <div
-          className={`${row} border-b border-line pb-2.5 text-[10px] text-subtle`}
+          className={`${tableRow} border-b border-line pb-2.5 text-[10px] text-subtle`}
           aria-hidden="true"
         >
           <span>#</span>
           <span>Person</span>
-          <span className="narrow:hidden">Most-used apps</span>
-          <span className="text-right">Observed time</span>
+          {kind === "time" && <span className="narrow:hidden">Most-used apps</span>}
+          <span className="text-right">{kind === "agents" ? "API estimate" : "Observed time"}</span>
         </div>
         <ol
           className="m-0 list-none p-0"
-          aria-label="People ranked by shared observed time"
+          aria-label={
+            kind === "agents"
+              ? "People ranked by estimated API spend"
+              : "People ranked by shared observed time"
+          }
           aria-hidden={loading || undefined}
         >
-          {Array.from({ length: pageSize }, (_, index) => {
-            const entry = loading ? undefined : page?.entries[index];
-            return (
-              <li
-                className={`${row} h-[78px] min-w-0 border-b border-line narrow:relative narrow:h-[94px] narrow:pb-6 ${!loading && !entry ? "invisible" : ""}`}
-                key={entry?.username || index}
-                aria-hidden={!entry || undefined}
-              >
-                <span className="text-[12px] text-subtle tabular-nums">
-                  {entry ? entry.rank : <Placeholder width="w-[14px]" />}
-                </span>
-                {entry ? (
-                  <a className={`group ${person}`} href={`/@${encodeURIComponent(entry.username)}`}>
-                    <Avatar entry={entry} />
-                    <span className={names}>
-                      <strong className="truncate text-[13px] font-medium underline-offset-[3px] group-hover:underline narrow:text-[12px]">
-                        {entry.displayName || entry.username}
-                      </strong>
-                      <small className="truncate text-[11px] text-muted">@{entry.username}</small>
-                    </span>
-                  </a>
-                ) : (
-                  <div className={person}>
-                    {/* 36px tall but only 30px wide below 620px, as before. */}
-                    <span
-                      className={`${avatar} ${pulse} inline-block h-9 w-9 max-w-full`}
-                      aria-hidden="true"
-                    />
-                    <span className={names}>
-                      <Placeholder width="w-[110px]" />
-                      <Placeholder width="w-[70px]" />
-                    </span>
-                  </div>
-                )}
-                <div className="flex min-w-0 items-center gap-2 narrow:absolute narrow:right-0 narrow:bottom-3 narrow:left-[66px] narrow:h-[18px]">
-                  {!entry ? (
-                    <Placeholder />
-                  ) : entry.apps === undefined ? (
-                    <span className={privateApps}>App usage private</span>
-                  ) : entry.apps.length ? (
-                    entry.apps.slice(0, 3).map((app, index) => (
-                      <span
-                        className={appChip}
-                        key={app.id || app.name}
-                        title={`${app.name} · ${duration(app.seconds)}`}
-                      >
-                        <AppIcon apps={catalog} name={app.name} id={app.id} />
-                        <span className={`max-w-[68px] truncate ${index ? "hidden" : ""}`}>
-                          {app.name}
-                        </span>
+          {Array.from(
+            {
+              length:
+                kind === "agents" && !loading ? Math.max(page?.entries.length ?? 0, 1) : pageSize,
+            },
+            (_, index) => {
+              const entry = loading ? undefined : page?.entries[index];
+              return (
+                <li
+                  className={`${tableRow} h-[78px] min-w-0 border-b border-line narrow:relative narrow:h-[94px] ${kind === "time" ? "narrow:pb-6" : ""} ${!loading && !entry ? "invisible" : ""}`}
+                  key={entry?.username || index}
+                  aria-hidden={!entry || undefined}
+                >
+                  <span className="text-[12px] text-subtle tabular-nums">
+                    {entry ? entry.rank : <Placeholder width="w-[14px]" />}
+                  </span>
+                  {entry ? (
+                    <a
+                      className={`group ${person}`}
+                      href={`/@${encodeURIComponent(entry.username)}`}
+                    >
+                      <Avatar entry={entry} />
+                      <span className={names}>
+                        <strong className="truncate text-[13px] font-medium underline-offset-[3px] group-hover:underline narrow:text-[12px]">
+                          {entry.displayName || entry.username}
+                        </strong>
+                        <small className="truncate text-[11px] text-muted">@{entry.username}</small>
                       </span>
-                    ))
+                    </a>
                   ) : (
-                    <span className={privateApps}>No app usage yet</span>
+                    <div className={person}>
+                      {/* 36px tall but only 30px wide below 620px, as before. */}
+                      <span
+                        className={`${avatar} ${pulse} inline-block h-9 w-9 max-w-full`}
+                        aria-hidden="true"
+                      />
+                      <span className={names}>
+                        <Placeholder width="w-[110px]" />
+                        <Placeholder width="w-[70px]" />
+                      </span>
+                    </div>
                   )}
-                </div>
-                <strong className="text-right text-[13px] font-medium whitespace-nowrap tabular-nums narrow:col-3 narrow:row-1 narrow:text-[12px]">
-                  {entry ? duration(entry.seconds) : <Placeholder width="w-14" />}
-                </strong>
-              </li>
-            );
-          })}
+                  {kind === "time" && (
+                    <div className="flex min-w-0 items-center gap-2 narrow:absolute narrow:right-0 narrow:bottom-3 narrow:left-[66px] narrow:h-[18px]">
+                      {!entry ? (
+                        <Placeholder />
+                      ) : entry.apps === undefined ? (
+                        <span className={privateApps}>App usage private</span>
+                      ) : entry.apps.length ? (
+                        entry.apps.slice(0, 3).map((app, index) => (
+                          <span
+                            className={appChip}
+                            key={app.id || app.name}
+                            title={`${app.name} · ${duration(app.seconds)}`}
+                          >
+                            <AppIcon apps={catalog} name={app.name} id={app.id} />
+                            <span className={`max-w-[68px] truncate ${index ? "hidden" : ""}`}>
+                              {app.name}
+                            </span>
+                          </span>
+                        ))
+                      ) : (
+                        <span className={privateApps}>No app usage yet</span>
+                      )}
+                    </div>
+                  )}
+                  <strong className="text-right text-[13px] font-medium whitespace-nowrap tabular-nums narrow:col-3 narrow:row-1 narrow:text-[12px]">
+                    {entry ? (
+                      kind === "agents" ? (
+                        new Intl.NumberFormat("en-US", {
+                          style: "currency",
+                          currency: "USD",
+                        }).format(entry.cost ?? 0)
+                      ) : (
+                        duration(entry.seconds)
+                      )
+                    ) : (
+                      <Placeholder width="w-14" />
+                    )}
+                  </strong>
+                </li>
+              );
+            },
+          )}
         </ol>
         <div
           className="pointer-events-none absolute top-[170px] right-0 left-0 px-5 text-center text-[12px] text-muted narrow:top-[206px]"
           role="status"
         >
           {!loading && !error && !page?.entries.length
-            ? "A quiet start. Be the first to share a little momentum."
+            ? kind === "agents"
+              ? "No shared coding-agent spend yet. Turn on totals in Coding-agent sharing to join."
+              : "A quiet start. Be the first to share a little momentum."
             : ""}
         </div>
         <div className="flex min-h-16 items-center justify-between gap-3 narrow:items-start narrow:pt-4">

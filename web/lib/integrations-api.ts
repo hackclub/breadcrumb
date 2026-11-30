@@ -1,3 +1,4 @@
+import { AgentLeaderboards } from "./agent-leaderboards";
 import { agentIndex } from "./agents-index";
 import { readAgentUsage } from "./agents";
 import { isAPIError } from "better-auth/api";
@@ -95,15 +96,28 @@ export async function integrationsAPI(request: Request, store?: Store) {
         { Allow: allowed.join(", ") },
       );
     if (path === "leaderboard") {
-      if ([...url.searchParams.keys()].some((key) => !["range", "limit", "cursor"].includes(key)))
+      if (
+        [...url.searchParams.keys()].some(
+          (key) => !["kind", "range", "limit", "cursor"].includes(key),
+        )
+      )
         throw new APIProblem(
           400,
           "invalid_query",
           "Unknown leaderboard parameter.",
-          "Use range, limit and cursor.",
+          "Use kind=time or agents, range, limit and cursor.",
         );
+      const kind = url.searchParams.get("kind") ?? "time";
+      if (!["time", "agents"].includes(kind))
+        throw new APIProblem(
+          400,
+          "invalid_query",
+          "Unknown leaderboard tab.",
+          "Use kind=time or agents.",
+        );
+      const repo = kind === "agents" ? new AgentLeaderboards(platformDB()) : getLeaderboards();
       return json(
-        await getLeaderboards().leaderboard({
+        await repo.leaderboard({
           range: (url.searchParams.get("range") ?? "7") as "7" | "30" | "all",
           limit: Number(url.searchParams.get("limit") ?? 20),
           cursor: url.searchParams.get("cursor") ?? "",
@@ -239,7 +253,7 @@ export async function integrationsAPI(request: Request, store?: Store) {
             ),
       );
     if (path === "leaderboard/refresh") {
-      const body = (await smallJSON(request)) as { cursor?: unknown };
+      const body = (await smallJSON(request)) as { cursor?: unknown; kind?: unknown };
       if (
         body?.cursor !== undefined &&
         (typeof body.cursor !== "string" || body.cursor.length > 4096)
@@ -249,6 +263,21 @@ export async function integrationsAPI(request: Request, store?: Store) {
           "invalid_cursor",
           "Invalid refresh cursor.",
           "Use nextCursor from the previous response.",
+        );
+      if (body?.kind !== undefined && !["time", "agents"].includes(body.kind as string))
+        throw new APIProblem(
+          400,
+          "invalid_query",
+          "Unknown leaderboard tab.",
+          "Use kind=time or agents.",
+        );
+      if (body?.kind === "agents")
+        return json(
+          await new AgentLeaderboards(platformDB()).refresh(
+            owner.participant,
+            agentIndex(store),
+            (body.cursor as string) ?? "",
+          ),
         );
       return json(
         await getLeaderboards().refresh(

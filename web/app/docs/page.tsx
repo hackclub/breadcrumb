@@ -61,8 +61,10 @@ export default async function Docs() {
         <p>
           Enable local providers in desktop Settings, then separately connect token usage uploads.
           Capture sync is independent. Uploads contain hourly token counts and project names; chats,
-          tool content, session IDs and absolute paths are never sent. Usage stays private and is
-          excluded from profiles and leaderboards.
+          tool content, session IDs and absolute paths are never sent. Usage stays private by
+          default. In profile settings or on the leaderboard, you can separately share totals, model
+          names and harnesses. Sharing totals adds your public profile to the coding-agent
+          leaderboard.
         </p>
         <p>
           Read <code>GET /api/v1/agents/usage?range=7&amp;timeZone=UTC</code> with{" "}
@@ -113,7 +115,8 @@ export default async function Docs() {
         <p>
           The leaderboard shows observed time for public profiles by default; opt out on the{" "}
           <a href="/leaderboard">leaderboard</a> or make your profile private. Top apps are hidden
-          unless separately enabled.
+          unless separately enabled. Coding-agent totals, models and harnesses each have their own
+          sharing control and start private. Projects and chats are never published.
         </p>
         <p>
           Observed time estimates sampled coverage, counts overlap once, and excludes long gaps. It
