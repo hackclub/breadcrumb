@@ -37,7 +37,8 @@ test("hourly app changes split overlapping samples and preserve daily totals", (
 test("app identifiers resolve aliases without treating every Electron app as Slick", () => {
   expect(findApp(appSeed, "Electron", "dev.slick.byoe.handoff")?.name).toBe("Slick");
   expect(findApp(appSeed, "code.EXE")?.id).toBe("vscode");
-  expect(findApp(appSeed, "Electron")).toBeUndefined();
+  expect(findApp(appSeed, "Electron")?.id).toBe("electron");
+  expect(findApp(appSeed, "Electron", "custom.runtime.wrapper")).toBeUndefined();
 });
 
 test("legacy names and bundle IDs produce one app row without changing total time", () => {

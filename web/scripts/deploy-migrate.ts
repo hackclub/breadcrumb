@@ -20,6 +20,9 @@ if (process.env.BREADCRUMB_APPLY_MIGRATIONS === "1") {
   }
 }
 export {};
+if (process.env.BREADCRUMB_SEED_APPS === "1") {
+  await import("./app-catalog");
+}
 // Optional bounded pass for existing shared history; continuation is printed for larger corpora.
 if (process.env.BREADCRUMB_BACKFILL_LEADERBOARDS === "1") {
   await import("./leaderboards-backfill");

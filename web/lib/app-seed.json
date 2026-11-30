@@ -9,9 +9,9 @@
   {
     "id": "slick",
     "name": "Slick",
-    "aliases": ["Slick", "dev.slick.byoe.handoff", "app.slick"],
+    "aliases": ["Slick", "dev.slick.byoe.handoff", "app.slick", "dev.slick.Slick"],
     "icon": "/app-icons/slick.png",
-    "source": "https://github.com/hackclub/slick"
+    "source": "https://github.com/3kh0/slick"
   },
   {
     "id": "ghostty",
@@ -124,5 +124,66 @@
     "aliases": ["System Settings", "System Preferences", "com.apple.systempreferences"],
     "icon": "/app-icons/settings.png",
     "source": "https://apple.com/macos"
+  },
+  {
+    "id": "activity-monitor",
+    "name": "Activity Monitor",
+    "aliases": ["Activity Monitor", "com.apple.ActivityMonitor"],
+    "icon": "/app-icons/activity-monitor.png",
+    "source": "https://support.apple.com/guide/activity-monitor/welcome/mac"
+  },
+  {
+    "id": "spotifast",
+    "name": "Spotifast",
+    "aliases": ["Spotifast", "rocks.spotifast.Spotifast"],
+    "icon": "/app-icons/spotifast.png",
+    "source": "https://spotifast.rocks"
+  },
+  {
+    "id": "ladybird",
+    "name": "Ladybird",
+    "aliases": ["Ladybird", "org.ladybird.Ladybird"],
+    "icon": "/app-icons/ladybird.png",
+    "source": "https://ladybird.org"
+  },
+  {
+    "id": "firefox-nightly",
+    "name": "Firefox Nightly",
+    "aliases": [
+      "Firefox Nightly",
+      "Nightly",
+      "org.mozilla.nightly",
+      "org.mozilla.nightlyunofficial"
+    ],
+    "icon": "/app-icons/firefox-nightly.png",
+    "source": "https://www.firefox.com/channel/desktop/"
+  },
+  {
+    "id": "chrome-for-testing",
+    "name": "Google Chrome for Testing",
+    "aliases": ["Google Chrome for Testing", "com.google.chrome.for.testing"],
+    "icon": "/app-icons/chrome-for-testing.png",
+    "source": "https://googlechromelabs.github.io/chrome-for-testing/"
+  },
+  {
+    "id": "electron",
+    "name": "Electron",
+    "aliases": ["Electron", "com.github.Electron"],
+    "icon": "/app-icons/electron.png",
+    "source": "https://www.electronjs.org"
+  },
+  {
+    "id": "mail",
+    "name": "Mail",
+    "aliases": ["Mail", "com.apple.mail"],
+    "icon": "/app-icons/mail.png",
+    "source": "https://support.apple.com/guide/mail/welcome/mac"
+  },
+  {
+    "id": "preview",
+    "name": "Preview",
+    "aliases": ["Preview", "com.apple.Preview"],
+    "icon": "/app-icons/preview.png",
+    "source": "https://support.apple.com/guide/preview/welcome/mac"
   }
 ]

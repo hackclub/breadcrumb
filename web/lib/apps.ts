@@ -20,9 +20,12 @@ export function findApp(apps: AppEntry[], name: string, id?: string) {
         (alias) => normalize(alias) === normalize(id || name),
       ),
     ) ??
-    apps.find((app) =>
-      [app.id, app.name, ...app.aliases].some((alias) => normalize(alias) === normalize(name)),
-    )
+    // Electron is a shared runtime name, not evidence that unrelated bundle IDs are one app.
+    (normalize(name) === "electron" && id
+      ? undefined
+      : apps.find((app) =>
+          [app.id, app.name, ...app.aliases].some((alias) => normalize(alias) === normalize(name)),
+        ))
   );
 }
 

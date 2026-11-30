@@ -22,7 +22,7 @@ export function AppIconCoverage({
         App icon coverage · {loading ? "Loading…" : `${gaps.length} to review`}
       </summary>
       <p className="max-w-[65ch] leading-relaxed text-muted">
-        Apps in this date range that are missing from the catalog or still need flat artwork. This
+        Apps in this date range that are missing from the catalog or still need artwork review. This
         list is only on your private dashboard.
       </p>
       {gaps.length ? (
@@ -77,7 +77,9 @@ export function AppIconCoverage({
           </p>
         </>
       ) : (
-        <p className="text-muted">Every app in this range has a catalog entry and flat artwork.</p>
+        <p className="text-muted">
+          Every app in this range has a catalog entry and reviewed artwork.
+        </p>
       )}
     </details>
   );

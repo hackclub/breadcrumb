@@ -16,5 +16,50 @@
     "opencode": "opencode-icon.svg",
     "antigravity": "antigravity.svg",
     "gemini": "google-gemini-icon.svg"
+  },
+  "official": {
+    "helium": {
+      "url": "https://raw.githubusercontent.com/imputnet/helium/70fd9b1e26c97935e6e9ecbb89ecbea88fb69568/resources/branding/product_logo.svg",
+      "source": "https://github.com/imputnet/helium"
+    },
+    "slick": {
+      "url": "https://raw.githubusercontent.com/3kh0/slick/e7d9a838f684ede7b342acdbb67a9bfffddefa2b/src/plugins/CustomAppIcon/icons/light.png",
+      "source": "https://github.com/3kh0/slick"
+    },
+    "ghostty": {
+      "url": "https://raw.githubusercontent.com/ghostty-org/ghostty/4344d66ff2b8c9d865bc648d5ae4f96abed3757a/macos/Assets.xcassets/AppIconImage.imageset/macOS-AppIcon-256px-128pt@2x.png",
+      "source": "https://github.com/ghostty-org/ghostty"
+    },
+    "vesktop": {
+      "url": "https://raw.githubusercontent.com/Vencord/Vesktop/5a88ee7b80ca64991079f53bc0ded5ef23093180/build/icon.svg",
+      "source": "https://github.com/Vencord/Vesktop"
+    },
+    "spotifast": {
+      "url": "https://raw.githubusercontent.com/crmne/spotifast/c842fc7fddd4b265061cca02704a517c45926326/docs/assets/images/logo.svg",
+      "source": "https://github.com/crmne/spotifast"
+    },
+    "ladybird": {
+      "url": "https://raw.githubusercontent.com/LadybirdBrowser/ladybird/7d0420647003b6e25700166a047016a16d1b164f/Meta/CMake/freedesktop/org.ladybird.Ladybird.svg",
+      "source": "https://github.com/LadybirdBrowser/ladybird"
+    },
+    "firefox-nightly": {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/d1313403a14814ffd4a0b1625b65ab6abd27d558/browser/branding/nightly/default128.png",
+      "source": "https://github.com/mozilla-firefox/firefox"
+    },
+    "electron": {
+      "url": "https://raw.githubusercontent.com/electron/electron/b5e057bafe526dea89ee79d024da6bce638dbe18/default_app/icon.png",
+      "source": "https://github.com/electron/electron"
+    },
+    "chrome-for-testing": {
+      "url": "https://raw.githubusercontent.com/GoogleChromeLabs/chrome-for-testing/8ef6d1fd33dbe3e0f264af7a390f0641073d1188/logo.svg",
+      "source": "https://github.com/GoogleChromeLabs/chrome-for-testing",
+      "svgGroup": "g-128-plus"
+    }
+  },
+  "bundled": {
+    "settings": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "mail": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "preview": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac",
+    "activity-monitor": "https://support.apple.com/guide/mac-help/apps-included-on-your-mac-mchl110b00b7/mac"
   }
 }

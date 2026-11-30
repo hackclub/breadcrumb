@@ -224,7 +224,9 @@ try {
       page.locator(".ranking-panel").first().getByText("Helium", { exact: true }),
     ).toHaveCount(1);
     await page.getByText(/^App icon coverage/).click();
-    await expect(page.getByText("Needs flat artwork", { exact: false }).first()).toBeVisible();
+    await expect(
+      page.getByText("Every app in this range has a catalog entry and reviewed artwork."),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Activity", exact: true }).click();
     await expect(
       page.locator(".ranking-panel").first().locator(".category-icon svg").first(),
