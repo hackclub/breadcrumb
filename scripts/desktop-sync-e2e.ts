@@ -145,7 +145,8 @@ try {
   assert.equal(state.connected, false);
   assert.equal(state.recording, true);
   await control("toggle");
-  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
   await page.getByRole("heading", { name: "Sign in", exact: true }).waitFor();
   await page.screenshot({ path: join(artifacts, "sign-in.png"), fullPage: true });
   console.log(
