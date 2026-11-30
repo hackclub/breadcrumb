@@ -1,5 +1,7 @@
 import { chromium, expect } from "@playwright/test";
 import { createServer, type AddressInfo } from "node:net";
+import { checkAgentDetails } from "./agent-ui-checks";
+import { mkdir } from "node:fs/promises";
 const socket = createServer();
 await new Promise<void>((resolve) => socket.listen(0, "127.0.0.1", resolve));
 const port = (socket.address() as AddressInfo).port;
@@ -53,6 +55,7 @@ try {
             });
       }).observe({ type: "layout-shift", buffered: true });
     });
+    let fullRoster = false;
     await page.route("**/api/v1/agents/usage?*", async (route) => {
       await Bun.sleep(900);
       const url = new URL(route.request().url()),
@@ -64,12 +67,15 @@ try {
           .split("-")
           .map(Number),
         hours = Array.from({ length: range }, (_, d) =>
-          ["claude", "codex"].map((provider, i) => ({
+          (fullRoster
+            ? ["claude", "codex", "grok", "opencode", "antigravity"]
+            : ["claude", "codex"]
+          ).map((provider, i) => ({
             provider,
             model: i ? "gpt-5.4" : "claude-sonnet-4-6",
             project: "Example",
             hour: new Date(Date.UTC(year, month - 1, day - d, 17)).toISOString(),
-            input: 10000,
+            input: 10000 * (1 + (d % 7)) * (i + 1),
             cacheRead: 20000,
             cacheWrite: 1000,
             cacheWrite1h: 0,
@@ -97,6 +103,34 @@ try {
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
       false,
     );
+    await checkAgentDetails(page);
+    fullRoster = true;
+    await page.getByLabel("Range", { exact: true }).selectOption("7");
+    await expect(page.locator(".agent-row")).toHaveCount(5);
+    expect(
+      await page
+        .locator(".agent-row")
+        .first()
+        .locator("..")
+        .evaluate((node) => node.scrollHeight <= node.clientHeight),
+    ).toBe(true);
+    await expect(
+      page.getByRole("button", { name: "Antigravity details", exact: true }),
+    ).toBeVisible();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.getByRole("button", { name: "gpt-5.4 details", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCSS("transform", "none");
+    await page.getByRole("button", { name: "Close details" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.getByRole("button", { name: "gpt-5.4 details", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toHaveAttribute("data-motion", "false");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("heading", { name: "Coding agents", exact: true }).click();
+    await mkdir("test-results/agents", { recursive: true });
+    await page.screenshot({ path: `test-results/agents/portal-${width}.png`, fullPage: true });
     console.log(
       `Portal coding agents ${width}px: CLS=0; delayed usage, range changes and private session starts checked.`,
     );

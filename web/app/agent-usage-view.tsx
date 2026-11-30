@@ -4,7 +4,9 @@ import { calendarClock, REFERENCE } from "../lib/insights";
 import { estimate, processedTokens } from "../lib/agent-pricing";
 import type { AgentUsage, AgentHour } from "../lib/agent-usage-types";
 import { agentIcon, modelIcon } from "../lib/agent-icons";
-import { appIconClass, monogramClass } from "./app-icon";
+import { AgentMark } from "./agent-mark";
+import { AgentChart } from "./agent-chart";
+import { AgentDetails, type DetailSelection } from "./agent-details";
 // Shared with the desktop dashboard's view switcher.
 export const controlsClass = "my-3 flex flex-wrap items-center gap-3";
 export const toggleClass =
@@ -14,21 +16,16 @@ const cell = "border-b border-line px-2 py-3";
 const count = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 0 });
 const money = (n: number) =>
   n.toLocaleString(undefined, { style: "currency", currency: "USD", maximumFractionDigits: 2 });
-function Mark({ icon, name }: { icon: string | null; name: string }) {
-  return icon ? (
-    <img className={appIconClass} src={icon} alt="" width="22" height="22" />
-  ) : (
-    <span className={monogramClass} aria-hidden="true">
-      {name.slice(0, 1).toUpperCase()}
-    </span>
-  );
-}
+const detailAction =
+  "inline-flex max-w-full min-w-0 items-center gap-2 rounded-md bg-transparent p-0 text-left text-[14px] font-semibold text-ink hover:bg-transparent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent";
 export function AgentUsageView({
   loadUsage,
   remote = false,
+  openLink,
 }: {
   loadUsage: (range: number, timeZone: string) => Promise<AgentUsage>;
   remote?: boolean;
+  openLink?: (url: string) => Promise<void>;
 }) {
   const [range, setRange] = useState(7),
     [metric, setMetric] = useState("cost"),
@@ -36,6 +33,7 @@ export function AgentUsageView({
     [data, setData] = useState<AgentUsage | null>(null),
     [error, setError] = useState("");
   const [timeZone, setTimeZone] = useState("UTC");
+  const [detail, setDetail] = useState<DetailSelection | null>(null);
   useEffect(() => setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"), []);
   useEffect(() => {
     let live = true;
@@ -94,12 +92,13 @@ export function AgentUsageView({
     );
   const format = metric === "cost" ? money : count;
   const keys = Array.from(new Set(hours.map((h) => (by === "model" ? h.model : day(h))))).sort();
-  const max = Math.max(
-    1,
-    ...days.flatMap((d) =>
-      agents.map((a) => amount(hours.filter((h) => day(h) === d && h.provider === a))),
-    ),
-  );
+  const daily = new Map<string, AgentHour[]>();
+  for (const hour of hours) {
+    const key = `${hour.provider}:${day(hour)}`;
+    const group = daily.get(key) ?? [];
+    group.push(hour);
+    daily.set(key, group);
+  }
   return (
     <section
       className="agent-usage text-[14px] text-ink [--agent-0:var(--ink)] [--agent-1:#8f75b5] [--agent-2:#358679] [--agent-3:#ba854a] [--agent-4:#4a7fb8]"
@@ -161,7 +160,7 @@ export function AgentUsageView({
       <div className="h-16 text-[40px] tabular-nums">
         {data ? format(metric === "cost" ? cost : tokens) : "—"}
       </div>
-      <div className="h-[200px] overflow-auto max-[600px]:h-[260px]">
+      <div className="min-h-[112px]">
         {(data ? agents : ["claude", "codex"]).map((a) => {
           const rows = hours.filter((h) => h.provider === a),
             value = amount(rows),
@@ -175,13 +174,21 @@ export function AgentUsageView({
             : "—";
           return (
             <div
-              className="agent-row grid grid-cols-[1.2fr_repeat(4,1fr)] gap-2 border-b border-line py-4 tabular-nums max-[600px]:grid-cols-2"
+              className="agent-row grid grid-cols-[minmax(0,1.3fr)_repeat(4,minmax(0,1fr))] items-center gap-x-3 gap-y-2 border-b border-line py-4 tabular-nums max-[600px]:grid-cols-2"
               key={data ? a : `loading-${a}`}
             >
-              <strong className="truncate max-[600px]:col-span-full">
-                <Mark icon={agentIcon(a)} name={label(a)} />
-                {label(a)}
-              </strong>
+              <div className="min-w-0 max-[600px]:col-span-full">
+                <button
+                  className={detailAction}
+                  aria-label={`${label(a)} details`}
+                  onClick={(event) =>
+                    setDetail({ kind: "agent", id: a, name: label(a), animate: event.detail > 0 })
+                  }
+                >
+                  <AgentMark icon={agentIcon(a)} name={label(a)} />
+                  <span className="truncate">{label(a)}</span>
+                </button>
+              </div>
               <span>{`${sessions} ${remote ? "sessions started" : "sessions"}`}</span>
               <span>{`${total ? ((value / total) * 100).toFixed(1) : "0"}%`}</span>
               <span>{`${data ? count(rows.reduce((n, h) => n + processedTokens(h), 0)) : "—"} tokens`}</span>
@@ -196,38 +203,16 @@ export function AgentUsageView({
           );
         })}
       </div>
-      <div className="my-6 h-[260px]" role="img" aria-label={`Daily ${metric} by coding agent`}>
-        <svg
-          className="block h-[180px] w-full overflow-visible"
-          viewBox="0 0 900 180"
-          preserveAspectRatio="none"
-        >
-          {agents.map((a, i) => (
-            <polyline
-              key={a}
-              fill="none"
-              stroke={`var(--agent-${i % 5})`}
-              strokeWidth="2"
-              points={days
-                .map(
-                  (d, j) =>
-                    `${days.length === 1 ? 450 : (j / (days.length - 1)) * 880 + 10},${170 - (amount(hours.filter((h) => day(h) === d && h.provider === a)) / max) * 150}`,
-                )
-                .join(" ")}
-            />
-          ))}
-        </svg>
-        <div className="my-3 flex h-5 items-center gap-3 overflow-auto">
-          {agents.map((a, i) => (
-            <span key={a} style={{ color: `var(--agent-${i % 5})` }}>
-              {label(a)}
-            </span>
-          ))}
-        </div>
-        <p className="muted text-muted">
-          {`${days[0] ?? "Daily usage"} — ${days.at(-1) ?? timeZone} · ${timeZone}`}
-        </p>
-      </div>
+      <AgentChart
+        days={days}
+        metric={metric}
+        timeZone={timeZone}
+        series={agents.map((id) => ({
+          id,
+          name: label(id),
+          values: days.map((d) => amount(daily.get(`${id}:${d}`) ?? [])),
+        }))}
+      />
       <dl className="my-6 grid grid-cols-[repeat(3,1fr)] gap-4 max-[600px]:grid-cols-2">
         {[
           ["Processed tokens", tokens],
@@ -255,13 +240,13 @@ export function AgentUsageView({
           </select>
         </label>
       </div>
-      <div className="agent-table h-[320px] overflow-auto">
-        <table className="w-full table-fixed border-collapse text-left">
+      <div className="agent-table">
+        <table className="w-full table-fixed border-collapse text-left max-[600px]:text-[12px]">
           <thead>
             <tr>
-              <th className={cell}>{by === "model" ? "Model" : "Day"}</th>
-              <th className={cell}>Tokens</th>
-              <th className={cell}>API estimate</th>
+              <th className={`${cell} w-[48%]`}>{by === "model" ? "Model" : "Day"}</th>
+              <th className={`${cell} w-[28%]`}>Tokens</th>
+              <th className={`${cell} w-[24%]`}>API estimate</th>
             </tr>
           </thead>
           <tbody>
@@ -269,9 +254,21 @@ export function AgentUsageView({
               const rows = hours.filter((h) => (by === "model" ? h.model : day(h)) === k);
               return (
                 <tr key={k}>
-                  <th className={`truncate ${cell}`}>
-                    {by === "model" && <Mark icon={modelIcon(k)} name={k} />}
-                    {k}
+                  <th className={`break-words ${cell}`}>
+                    {by === "model" ? (
+                      <button
+                        className={detailAction}
+                        aria-label={`${k} details`}
+                        onClick={(event) =>
+                          setDetail({ kind: "model", id: k, name: k, animate: event.detail > 0 })
+                        }
+                      >
+                        <AgentMark icon={modelIcon(k)} name={k} />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{k}</span>
+                      </button>
+                    ) : (
+                      k
+                    )}
                   </th>
                   <td className={cell}>
                     {count(rows.reduce((n, h) => n + processedTokens(h), 0))}
@@ -292,6 +289,15 @@ export function AgentUsageView({
         API rates; service tiers, long-context surcharges and account discounts may differ. Cache
         savings compare cache reads with uncached input.
       </p>
+      {detail && (
+        <AgentDetails
+          selection={detail}
+          hours={hours}
+          onSelect={setDetail}
+          onClose={() => setDetail(null)}
+          openLink={openLink}
+        />
+      )}
     </section>
   );
 }

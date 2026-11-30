@@ -9,8 +9,12 @@
 @import "tailwindcss/utilities.css" source(none);
 @source "../../web/app/time-dashboard.tsx";
 @source "../../web/app/agent-usage-view.tsx";
+@source "../../web/app/agent-mark.tsx";
+@source "../../web/app/agent-details.tsx";
+@source "../../web/app/agent-chart.tsx";
 @source "../../web/app/activity-icon.tsx";
 @source "../../web/app/app-icon.tsx";
+@source "../../web/app/app-icon-coverage.tsx";
 @source "./local-dashboard.tsx";
 
 /* The shared theme tokens (themes.css), as in web/app/tailwind.css. */

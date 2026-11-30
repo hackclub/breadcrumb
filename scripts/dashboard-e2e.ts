@@ -10,6 +10,11 @@ const port = (socket.address() as AddressInfo).port;
 await new Promise<void>((resolve) => socket.close(() => resolve()));
 const origin = `http://127.0.0.1:${port}`;
 const server = Bun.spawn(["bun", "run", "--cwd", "web", "start", "--port", String(port)], {
+  env: {
+    ...process.env,
+    DATABASE_URL: "postgres://synthetic@127.0.0.1:1/unavailable",
+    AUTH_DATABASE_URL: "postgres://synthetic@127.0.0.1:1/unavailable",
+  },
   stdout: "ignore",
   stderr: "inherit",
 });
@@ -218,6 +223,8 @@ try {
     await expect(
       page.locator(".ranking-panel").first().getByText("Helium", { exact: true }),
     ).toHaveCount(1);
+    await page.getByText(/^App icon coverage/).click();
+    await expect(page.getByText("Needs flat artwork", { exact: false }).first()).toBeVisible();
     await page.getByRole("button", { name: "Activity", exact: true }).click();
     await expect(
       page.locator(".ranking-panel").first().locator(".category-icon svg").first(),
