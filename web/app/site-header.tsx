@@ -43,9 +43,9 @@ export function SiteHeader({
   // keep them visible to Tailwind.
   const wrap = signedIn
     ? {
-        header: "max-[760px]:flex-wrap",
-        nav: "max-[760px]:order-3 max-[760px]:mr-0 max-[760px]:basis-full",
-        link: "max-[760px]:pb-3",
+        header: "max-[840px]:flex-wrap",
+        nav: "max-[840px]:order-3 max-[840px]:mr-0 max-[840px]:basis-full",
+        link: "max-[840px]:pb-3",
       }
     : {
         header: "max-[600px]:flex-wrap",
@@ -67,13 +67,15 @@ export function SiteHeader({
       {nav && (
         // The current page's underline sits on the header's own rule.
         <nav
-          className={`-mb-px mr-7 flex min-w-0 items-stretch gap-[18px] overflow-x-auto [scrollbar-width:none] ${wrap.nav}`}
+          className={`-mb-px mr-10 flex min-w-0 items-stretch gap-[18px] overflow-x-auto max-[400px]:gap-3.5 [scrollbar-width:none] ${wrap.nav}`}
           aria-label="Main"
         >
           {groups.map((group, index) => (
-            <div key={index} className="flex items-stretch gap-[18px]">
+            <div key={index} className="flex items-stretch gap-[18px] max-[400px]:gap-3.5">
               {index > 0 && (
-                <span className="h-3.5 w-px self-center bg-frame" aria-hidden="true" />
+                <span className={`flex items-center ${wrap.link}`} aria-hidden="true">
+                  <span className="h-3.5 w-px bg-frame" />
+                </span>
               )}
               {group.map((link) => (
                 <a
@@ -92,14 +94,15 @@ export function SiteHeader({
       <div className="flex shrink-0 items-center gap-4 py-[23px] max-[720px]:gap-2 max-[400px]:gap-1">
         <a
           href="/download"
-          className={`text-[12px] text-secondary hover:text-ink max-[600px]:inline-flex max-[600px]:h-7 max-[600px]:w-6 max-[600px]:items-center max-[600px]:justify-center ${focusRing}`}
+          className={`inline-flex items-center gap-1.5 text-[12px] text-secondary hover:text-ink max-[600px]:h-7 max-[600px]:w-6 max-[600px]:justify-center ${focusRing}`}
           aria-label="Download Breadcrumb"
           aria-current={path === "/download" ? "page" : undefined}
         >
-          <span className="max-[600px]:hidden">Download</span>
-          <span className="hidden max-[600px]:inline max-[600px]:text-[19px]" aria-hidden="true">
+          {/* The arrow marks an action rather than another page of your data. */}
+          <span className="text-[14px] leading-none max-[600px]:text-[19px]" aria-hidden="true">
             ↓
           </span>
+          <span className="max-[600px]:hidden">Download</span>
         </a>
         {nav && signedIn ? (
           <AccountMenu path={path} theme={theme} onTheme={chooseTheme} />
@@ -150,9 +153,8 @@ function AccountMenu({
   const id = useId();
   const here = accountPages.some((page) => isCurrent(path, page.href));
   const items = () => [
-    ...(root.current?.querySelectorAll<HTMLElement>(
-      '[role="menuitem"], [role="menuitemradio"]',
-    ) ?? []),
+    ...(root.current?.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemradio"]') ??
+      []),
   ];
   useEffect(() => {
     if (!open) return;
@@ -178,7 +180,7 @@ function AccountMenu({
     }
     location.assign("/");
   }
-  const item = `flex w-full items-center justify-between rounded-[4px] border-0 bg-transparent px-2.5 py-[9px] text-left text-[12px] text-ink no-underline hover:bg-raised focus-visible:bg-raised ${focusRing}`;
+  const item = `flex w-full items-center justify-between rounded-[4px] border-0 bg-transparent px-2.5 py-[9px] text-left text-[12px] font-normal text-ink no-underline hover:bg-raised focus-visible:bg-raised ${focusRing}`;
   return (
     <div
       className="relative"
