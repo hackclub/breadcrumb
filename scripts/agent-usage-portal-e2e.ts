@@ -91,6 +91,19 @@ try {
     await expect(page.locator('.agent-usage[aria-busy="true"]')).toBeVisible();
     await expect(page.locator('.agent-usage[aria-busy="false"]')).toBeVisible();
     await expect(page.locator(".agent-row")).toHaveCount(2);
+    await expect(
+      page.locator(".usage-overview dt").filter({ hasText: "Active days" }),
+    ).toBeVisible();
+    await expect(page.locator(".usage-overview")).toContainText("7");
+    await expect(page.locator(".usage-overview")).toContainText("2 models used");
+    await expect(page.locator(".usage-leading-agent img")).toHaveCount(1);
+    await expect(page.locator(".usage-chart-legend img")).toHaveCount(2);
+    await expect(page.locator(".usage-legend-value")).toHaveCount(2);
+    await page.getByRole("button", { name: "Tokens", exact: true }).click();
+    await expect(page.locator(".usage-overview > div").first()).toContainText("Processed tokens");
+    await expect(page.locator(".agent-table tbody tr").first()).toContainText("GPT-5.4");
+    await expect(page.locator(".agent-table th[aria-sort=descending]")).toContainText("Tokens");
+    await page.getByRole("button", { name: "Cost", exact: true }).click();
     await page.getByLabel("Range", { exact: true }).selectOption("90");
     await expect(page.locator('.agent-usage[aria-busy="false"]')).toBeVisible();
     await page.getByLabel("Group by").selectOption("day");

@@ -50,6 +50,19 @@ const snapshot = (input: number): AgentSnapshot => ({
       events: 1,
       sessions: 1,
     },
+    {
+      provider: "opencode",
+      model: "unlisted-test-model",
+      project: "private-project",
+      input: 20000000,
+      cacheRead: 0,
+      cacheWrite: 0,
+      cacheWrite1h: 0,
+      output: 0,
+      reasoning: 0,
+      events: 1,
+      sessions: 1,
+    },
     ...[
       "deepseek-v4-flash-0731",
       "deepseek-v4-pro-0813",
@@ -106,6 +119,30 @@ try {
   for (const width of [1280, 320]) {
     const context = await browser.newContext({ viewport: { width, height: 1000 } }),
       page = await context.newPage();
+    let catalogRequests = 0;
+    await context.route("https://openrouter.ai/api/v1/models", async (route) => {
+      catalogRequests++;
+      if (catalogRequests === 1) {
+        await route.fulfill({ status: 503, body: "Unavailable" });
+        return;
+      }
+      await route.fulfill({
+        json: {
+          data: [
+            {
+              id: "anthropic/claude-haiku-4.5",
+              name: "Claude Haiku 4.5",
+              description: "A compact model for everyday coding tasks.",
+              context_length: 200000,
+              top_provider: { max_completion_tokens: 64000 },
+              architecture: { input_modalities: ["text", "image"], output_modalities: ["text"] },
+              pricing: { prompt: "0.000001", completion: "0.000005", input_cache_read: "0" },
+              supported_parameters: ["tools", "reasoning"],
+            },
+          ],
+        },
+      });
+    });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(base + "/leaderboard");
@@ -143,6 +180,54 @@ try {
     } else {
       expect(modelBounds!.y).toBeGreaterThan(harnessBounds!.y + harnessBounds!.height);
     }
+    const metric = stats.getByRole("group", { name: "Coding-agent usage metric" });
+    await metric.getByRole("button", { name: "Tokens", exact: true }).click();
+    await expect(metric.getByRole("button", { name: "Tokens", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(columns.nth(0).getByRole("listitem").first()).toContainText("OpenCode");
+    await expect(columns.nth(0).getByRole("listitem").first()).toContainText("20,000,006");
+    await expect(columns.nth(1).getByRole("listitem").first()).toContainText("unlisted-test-model");
+    await expect(columns.nth(1).getByRole("listitem").first()).toContainText("20,000,000");
+    await expect(
+      columns.nth(1).getByRole("listitem").filter({ hasText: "Claude Haiku 4.5" }),
+    ).toContainText("12,500,000");
+    await metric.getByRole("button", { name: "API estimate", exact: true }).click();
+    await expect(columns.nth(0).getByRole("listitem").first()).toContainText("Codex");
+    const model = stats.getByRole("button", { name: "Claude Haiku 4.5", exact: true });
+    if (width >= 760) await model.hover();
+    else await model.click();
+    const details = stats.getByRole("region", {
+      name: "Claude Haiku 4.5 model details",
+      exact: true,
+    });
+    await expect(details).toContainText("Could not load model details from OpenRouter.");
+    await details.getByRole("button", { name: "Retry model details" }).click();
+    await expect(details).toContainText("A compact model for everyday coding tasks.");
+    await expect(details).toContainText("200,000 tokens");
+    await expect(details).toContainText("64,000 tokens");
+    await expect(details).toContainText("Tool calling, Reasoning");
+    await expect(details).toContainText("$5.00");
+    await expect(details.getByRole("link", { name: "View on OpenRouter" })).toHaveAttribute(
+      "href",
+      "https://openrouter.ai/anthropic/claude-haiku-4.5",
+    );
+    const bounds = await details.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+    await page.screenshot({
+      path: `test-results/agent-leaderboards/model-details-${width}.png`,
+      fullPage: false,
+    });
+    await page.keyboard.press("Escape");
+    await expect(details).toHaveCount(0);
+    await stats.getByRole("button", { name: "unlisted-test-model", exact: true }).focus();
+    await expect(
+      stats.getByRole("region", { name: "unlisted-test-model model details", exact: true }),
+    ).toContainText("This model is not listed on OpenRouter.");
+    expect(catalogRequests).toBe(2);
+    await page.keyboard.press("Escape");
     await expect(page.locator("body")).not.toContainText("private-project");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
@@ -184,6 +269,10 @@ try {
   await expect(
     publicPage.getByRole("region", { name: "Coding agents", exact: true }),
   ).not.toContainText("$");
+  await expect(publicPage.getByRole("group", { name: "Coding-agent usage metric" })).toHaveCount(0);
+  await expect(
+    publicPage.getByRole("region", { name: "Coding agents", exact: true }),
+  ).not.toContainText("20,000,006");
   const response = await fetch(base + "/api/v1/leaderboard?kind=agents");
   expect(
     (await response.json()).entries.some((entry: { username: string }) => entry.username === name),

@@ -7,8 +7,8 @@ import { LeaderboardError, type LeaderboardRange } from "./leaderboards";
 export type SharedAgentStats = {
   cost?: number;
   tokens?: number;
-  models?: { name: string; cost?: number }[];
-  harnesses?: { name: string; cost?: number }[];
+  models?: { name: string; cost?: number; tokens?: number }[];
+  harnesses?: { name: string; cost?: number; tokens?: number }[];
 };
 const cursorSchema = z
   .object({
@@ -210,12 +210,17 @@ export class AgentLeaderboards {
     const row = rows[0];
     if (!row) return null;
     const group = (key: "model" | "harness") => {
-      const totals = new Map<string, number>();
-      for (const b of row.breakdown)
-        if (b.tokens > 0) totals.set(b[key], (totals.get(b[key]) ?? 0) + b.cost);
+      const totals = new Map<string, { cost: number; tokens: number }>();
+      for (const b of row.breakdown) {
+        if (b.tokens <= 0) continue;
+        const total = totals.get(b[key]) ?? { cost: 0, tokens: 0 };
+        total.cost += b.cost;
+        total.tokens += b.tokens;
+        totals.set(b[key], total);
+      }
       return [...totals]
-        .sort((a, b) => (row.spend ? b[1] - a[1] : 0) || a[0].localeCompare(b[0]))
-        .map(([name, cost]) => ({ name, ...(row.spend ? { cost } : {}) }));
+        .sort((a, b) => (row.spend ? b[1].cost - a[1].cost : 0) || a[0].localeCompare(b[0]))
+        .map(([name, total]) => ({ name, ...(row.spend ? total : {}) }));
     };
     return {
       ...(row.spend ? { cost: row.cost, tokens: row.tokens } : {}),

@@ -151,7 +151,9 @@ try {
     shareAgentSpend: true,
     shareAgentModels: true,
   });
-  assert.equal((await repo.profileStats(names[0]))?.models?.[0].cost, 10);
+  const shared = await repo.profileStats(names[0]);
+  assert.deepEqual(shared?.models, [{ name: "claude-haiku-4-5", cost: 10, tokens: 10000000 }]);
+  assert.deepEqual(shared?.harnesses, [{ name: "claude", cost: 10, tokens: 10000000 }]);
   await pool.query(
     "UPDATE breadcrumb_profiles.profiles SET visibility='private' WHERE owner_id=$1",
     [owners[0]],
