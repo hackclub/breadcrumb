@@ -1,7 +1,10 @@
+"use client";
+import { useState } from "react";
 import type { SharedAgentStats } from "../lib/agent-leaderboards";
 import { modelName } from "../lib/model-name";
 import { agentIcon, modelIcon } from "../lib/agent-icons";
 import { AgentMark } from "./agent-mark";
+import { ProfileModelDetails } from "./profile-model-details";
 const harnessNames: Record<string, string> = {
   claude: "Claude Code",
   codex: "Codex",
@@ -12,6 +15,7 @@ const harnessNames: Record<string, string> = {
 const money = (cost: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(cost);
 export function ProfileAgentStats({ stats }: { stats: SharedAgentStats }) {
+  const [metric, setMetric] = useState<"cost" | "tokens">("cost");
   return (
     <section className="mt-6 border-t border-line pt-[22px]" aria-label="Coding agents">
       <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
@@ -37,6 +41,26 @@ export function ProfileAgentStats({ stats }: { stats: SharedAgentStats }) {
           </dl>
         )}
       </div>
+      {stats.cost !== undefined && (
+        <div className="mt-5 flex gap-1" role="group" aria-label="Coding-agent usage metric">
+          {(
+            [
+              ["cost", "API estimate"],
+              ["tokens", "Tokens"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={metric === value}
+              onClick={() => setMetric(value)}
+              className="rounded-[4px] bg-transparent px-2.5 py-[7px] text-[11px] text-muted hover:text-ink aria-pressed:bg-[var(--selected)] aria-pressed:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="profile-agent-breakdowns mt-6 grid grid-cols-1 gap-x-8 gap-y-6 min-[760px]:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] [&>div:only-child]:col-span-full">
         {(
           [
@@ -53,34 +77,46 @@ export function ProfileAgentStats({ stats }: { stats: SharedAgentStats }) {
                     <span className="ml-1 text-[11px] font-normal text-muted">{rows.length}</span>
                   </h3>
                   {stats.cost !== undefined && (
-                    <span className="text-[11px] text-muted">API estimate</span>
+                    <span className="text-[11px] text-muted">
+                      {metric === "cost" ? "API estimate" : "Processed tokens"}
+                    </span>
                   )}
                 </div>
                 {rows.length ? (
                   <ul className="m-0 list-none p-0">
-                    {rows.map((row) => (
-                      <li
-                        key={row.name}
-                        className="flex min-w-0 items-center justify-between gap-3 border-b border-line py-1.5 text-[12px]"
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <AgentMark
-                            name={row.name}
-                            icon={kind === "model" ? modelIcon(row.name) : agentIcon(row.name)}
-                          />
-                          <span className="wrap-anywhere">
-                            {kind === "model"
-                              ? modelName(row.name)
-                              : (harnessNames[row.name] ?? row.name)}
+                    {[...rows]
+                      .sort((a, b) =>
+                        stats.cost !== undefined
+                          ? (b[metric] ?? 0) - (a[metric] ?? 0) || a.name.localeCompare(b.name)
+                          : 0,
+                      )
+                      .map((row) => (
+                        <li
+                          key={row.name}
+                          className="flex min-w-0 items-center justify-between gap-3 border-b border-line py-1.5 text-[12px]"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <AgentMark
+                              name={row.name}
+                              icon={kind === "model" ? modelIcon(row.name) : agentIcon(row.name)}
+                            />
+                            {kind === "model" ? (
+                              <ProfileModelDetails id={row.name} name={modelName(row.name)} />
+                            ) : (
+                              <span className="wrap-anywhere">
+                                {harnessNames[row.name] ?? row.name}
+                              </span>
+                            )}
                           </span>
-                        </span>
-                        {row.cost !== undefined && (
-                          <span className="shrink-0 text-muted tabular-nums">
-                            {money(row.cost)}
-                          </span>
-                        )}
-                      </li>
-                    ))}
+                          {row.cost !== undefined && (
+                            <span className="shrink-0 text-muted tabular-nums">
+                              {metric === "cost"
+                                ? money(row.cost)
+                                : new Intl.NumberFormat("en-US").format(row.tokens ?? 0)}
+                            </span>
+                          )}
+                        </li>
+                      ))}
                   </ul>
                 ) : (
                   <p className="text-[12px] text-muted">No synced usage yet.</p>

@@ -774,6 +774,7 @@ const weekday = (day: string, style: "narrow" | "long") =>
   new Date(day + "T12:00:00Z").toLocaleDateString("en-US", { weekday: style, timeZone: "UTC" });
 function Stats({ stats, catalog }: { stats: ProfileStats; catalog: AppEntry[] }) {
   const peak = Math.max(1, ...stats.days.map((day) => day.seconds));
+  const appPeak = Math.max(1, ...(stats.apps ?? []).map((app) => app.seconds));
   return (
     <section className="profile-stats mt-6 border-t border-line pt-[22px]" aria-label="Time">
       <dl className="profile-totals m-0 flex flex-wrap gap-x-10 gap-y-3 [&_dd]:m-0 [&_dd]:mt-1 [&_dd]:text-[28px] [&_dd]:font-semibold [&_dd]:tracking-[-0.02em] [&_dd]:tabular-nums [&_dt]:text-[12px] [&_dt]:text-muted">
@@ -813,20 +814,36 @@ function Stats({ stats, catalog }: { stats: ProfileStats; catalog: AppEntry[] })
         <div className="mt-6 border-t border-line pt-5">
           <h2 className="m-0 mb-3.5 text-[13px] font-medium">Top apps</h2>
           {stats.apps.length ? (
-            <div className="grid grid-cols-[1fr_1fr] content-start gap-2 max-[360px]:grid-cols-[1fr]">
+            <ol
+              className="m-0 grid list-none grid-cols-1 gap-x-8 p-0 min-[640px]:grid-cols-2"
+              aria-label="Top apps by time in the last 7 days"
+            >
               {stats.apps.map((app) => (
-                <div
-                  className="public-app flex min-h-[43px] min-w-0 items-center gap-2 rounded-md border border-line p-[9px] text-[12px] [&_.app-monogram]:shrink-0 [&_.catalog-app-icon]:shrink-0"
+                <li
+                  className="public-app grid min-w-0 grid-cols-[24px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 border-b border-line py-3 text-[13px] [&_.app-monogram]:m-0 [&_.app-monogram]:size-[22px] [&_.catalog-app-icon]:m-0 [&_.catalog-app-icon]:size-[22px]"
                   key={app.id ?? app.name}
                 >
                   <AppIcon apps={catalog} name={app.name} id={app.id} />
-                  <span className="min-w-0 flex-1 truncate">{app.name}</span>
-                  <small className="shrink-0 text-muted tabular-nums">
+                  <span className="min-w-0 truncate" title={app.name}>
+                    {app.name}
+                  </span>
+                  <span className="shrink-0 text-[12px] text-muted tabular-nums">
                     {duration(app.seconds)}
-                  </small>
-                </div>
+                  </span>
+                  <span
+                    className="col-start-2 col-end-4 block h-[2px] overflow-hidden rounded-full bg-[var(--track)]"
+                    aria-hidden="true"
+                  >
+                    <span
+                      className="block h-full bg-crumb opacity-50"
+                      style={{
+                        width: `${Math.min(100, (app.seconds / appPeak) * 100)}%`,
+                      }}
+                    />
+                  </span>
+                </li>
               ))}
-            </div>
+            </ol>
           ) : (
             <p className="m-0 text-[12px] text-muted">No app time in the last 7 days.</p>
           )}

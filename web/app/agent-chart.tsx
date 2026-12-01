@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AgentMark } from "./agent-mark";
+import { agentIcon } from "../lib/agent-icons";
 import { curveLinear, line, max, scaleLinear, scalePoint } from "d3";
 
 export type AgentSeries = { id: string; name: string; values: number[] };
@@ -251,6 +253,7 @@ export function AgentChart({
         {series.map((s, i) => (
           <button
             key={s.id}
+            aria-label={s.name}
             aria-pressed={!muted.has(s.id)}
             onClick={() =>
               setMuted((previous) => {
@@ -262,7 +265,11 @@ export function AgentChart({
             }
           >
             <span className="usage-series-dot" style={{ background: seriesColor(s.id, i) }} />
+            <AgentMark icon={agentIcon(s.id)} name={s.name} />
             {s.name}
+            <span className="usage-legend-value">
+              {format(s.values.reduce((sum, value) => sum + value, 0))}
+            </span>
           </button>
         ))}
       </div>

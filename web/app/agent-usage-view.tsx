@@ -92,7 +92,6 @@ export function AgentUsageView({
       (n, h) => n + (metric === "cost" ? (estimate(h, h.model)?.cost ?? 0) : processedTokens(h)),
       0,
     );
-  const format = metric === "cost" ? money : count;
   const groups = new Map<string, AgentHour[]>();
   for (const hour of hours) {
     const key = by === "model" ? hour.model : day(hour);
@@ -104,7 +103,8 @@ export function AgentUsageView({
     groups.get(key)!.reduce((n, h) => n + (estimate(h, h.model)?.cost ?? 0), 0);
   const keys = [...groups.keys()].sort((a, b) =>
     by === "model"
-      ? Number(groups.get(b)!.some((h) => estimate(h, h.model) !== null)) -
+      ? (metric === "tokens" ? amount(groups.get(b)!) - amount(groups.get(a)!) : 0) ||
+        Number(groups.get(b)!.some((h) => estimate(h, h.model) !== null)) -
           Number(groups.get(a)!.some((h) => estimate(h, h.model) !== null)) ||
         groupCost(b) - groupCost(a) ||
         a.localeCompare(b)
@@ -117,6 +117,15 @@ export function AgentUsageView({
     group.push(hour);
     daily.set(key, group);
   }
+  const activeDays = new Set(hours.filter((h) => processedTokens(h) > 0).map(day)).size;
+  const modelCount = new Set(hours.filter((h) => processedTokens(h) > 0).map((h) => h.model)).size;
+  const leadingAgent = [...agents].sort(
+    (a, b) =>
+      amount(hours.filter((h) => h.provider === b)) -
+        amount(hours.filter((h) => h.provider === a)) || a.localeCompare(b),
+  )[0];
+  const compact = (n: number) =>
+    new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(n);
   return (
     <section
       className="agent-usage text-[14px] text-ink [--agent-0:var(--ink)] [--agent-1:#8f75b5] [--agent-2:#358679] [--agent-3:#ba854a] [--agent-4:#4a7fb8]"
@@ -178,19 +187,46 @@ export function AgentUsageView({
                   : "No usage yet. Enable providers in Settings to begin."
                 : "")}
       </p>
-      <div className="usage-total">
-        <span className="usage-total-value">
-          {data ? format(metric === "cost" ? cost : tokens) : "—"}
-        </span>
+      <dl className="usage-overview" aria-label="Usage summary">
+        <div className="usage-overview-primary">
+          <dt>{metric === "cost" ? "Estimated API value" : "Processed tokens"}</dt>
+          <dd className="usage-total-value">
+            {data ? (metric === "cost" ? money(cost) : compact(tokens)) : "—"}
+          </dd>
+          <p>{metric === "cost" ? "At standard API rates" : "Input, cache and output"}</p>
+        </div>
         <div>
-          <span>{metric === "cost" ? "Estimated API value" : "Processed tokens"}</span>
+          <dt>{metric === "cost" ? "Processed tokens" : "Estimated API value"}</dt>
+          <dd>{data ? (metric === "cost" ? compact(tokens) : money(cost)) : "—"}</dd>
           <p>
-            {metric === "cost"
-              ? "Based on standard API rates, not your subscription bill."
-              : "Includes input, cached input, cache writes and output."}
+            {data
+              ? `${modelCount} ${modelCount === 1 ? "model" : "models"} used`
+              : "Across your models"}
           </p>
         </div>
-      </div>
+        <div>
+          <dt>Active days</dt>
+          <dd>{data ? count(activeDays) : "—"}</dd>
+          <p>In this period</p>
+        </div>
+        <div>
+          <dt>Leading harness</dt>
+          <dd className="usage-leading-agent">
+            {data && leadingAgent && hours.length ? (
+              <>
+                <AgentMark icon={agentIcon(leadingAgent)} name={label(leadingAgent)} />
+                <span>{label(leadingAgent)}</span>
+              </>
+            ) : (
+              "—"
+            )}
+          </dd>
+          <p>{metric === "cost" ? "By estimated API value" : "By processed tokens"}</p>
+        </div>
+      </dl>
+      <p className="usage-estimate-note">
+        Estimates use standard API rates and may differ from your subscription or bill.
+      </p>
       <AgentChart
         days={days}
         metric={metric}
@@ -202,18 +238,25 @@ export function AgentUsageView({
         }))}
       />
       <div className="usage-section-heading">
-        <h2>By agent</h2>
-        <span>Usage in this period</span>
+        <h2>Harnesses</h2>
+        <span>Sessions, share and usage in this period</span>
       </div>
       <div className="usage-agent-columns" aria-hidden="true">
-        <span>Agent</span>
+        <span>Harness</span>
         <span>Sessions</span>
         <span>Share</span>
         <span>Tokens</span>
         <span>API estimate</span>
       </div>
       <div className="usage-agents min-h-[112px]">
-        {(data ? agents : ["claude", "codex"]).map((a) => {
+        {(data
+          ? [...agents].sort(
+              (a, b) =>
+                amount(hours.filter((h) => h.provider === b)) -
+                  amount(hours.filter((h) => h.provider === a)) || a.localeCompare(b),
+            )
+          : ["claude", "codex"]
+        ).map((a) => {
           const rows = hours.filter((h) => h.provider === a),
             value = amount(rows),
             total = metric === "cost" ? cost : tokens;
@@ -241,9 +284,23 @@ export function AgentUsageView({
                   <span className="truncate">{label(a)}</span>
                 </button>
               </div>
-              <span>{`${sessions} ${remote ? "sessions started" : "sessions"}`}</span>
-              <span>{`${total ? ((value / total) * 100).toFixed(1) : "0"}%`}</span>
-              <span>{`${data ? count(rows.reduce((n, h) => n + processedTokens(h), 0)) : "—"} tokens`}</span>
+              <span>
+                {sessions}
+                <span className="usage-mobile-label">
+                  {" "}
+                  {remote ? "sessions started" : "sessions"}
+                </span>
+              </span>
+              <span className="usage-share">
+                <span>{`${total ? ((value / total) * 100).toFixed(1) : "0"}%`}</span>
+                <span className="usage-share-track" aria-hidden="true">
+                  <span style={{ width: `${total ? Math.min(100, (value / total) * 100) : 0}%` }} />
+                </span>
+              </span>
+              <span>
+                {data ? compact(rows.reduce((n, h) => n + processedTokens(h), 0)) : "—"}
+                <span className="usage-mobile-label"> tokens</span>
+              </span>
               <span>
                 {data
                   ? rows.length && rows.every((h) => !estimate(h, h.model))
@@ -277,7 +334,9 @@ export function AgentUsageView({
           <h2>Breakdown</h2>
           <p>
             {by === "model"
-              ? "Models ranked by estimated API cost."
+              ? metric === "cost"
+                ? "Models ranked by estimated API cost."
+                : "Models ranked by processed tokens."
               : "Daily totals, newest first."}
           </p>
         </div>
@@ -296,13 +355,17 @@ export function AgentUsageView({
               <th scope="col" className={`${cell} w-[48%]`}>
                 {by === "model" ? "Model" : "Day"}
               </th>
-              <th scope="col" className={`${cell} w-[28%]`}>
+              <th
+                scope="col"
+                className={`${cell} w-[28%]`}
+                aria-sort={by === "model" && metric === "tokens" ? "descending" : undefined}
+              >
                 Tokens
               </th>
               <th
                 scope="col"
                 className={`${cell} w-[24%]`}
-                aria-sort={by === "model" ? "descending" : undefined}
+                aria-sort={by === "model" && metric === "cost" ? "descending" : undefined}
               >
                 API estimate
               </th>
