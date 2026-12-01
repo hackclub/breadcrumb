@@ -26,20 +26,20 @@
     "test:agents:backends": "bun scripts/agents-smoke.ts"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "3.1178.0",
-    "@better-auth/cimd": "1.7.28",
-    "@better-auth/oauth-provider": "1.7.28",
+    "@aws-sdk/client-s3": "3.1183.0",
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/oauth-provider": "1.7.29",
     "@modelcontextprotocol/server": "2.4.0",
-    "@vercel/functions": "3.11.4",
+    "@vercel/functions": "3.12.0",
     "@vercel/speed-insights": "^2.1.1",
-    "better-auth": "1.7.28",
+    "better-auth": "1.7.29",
     "d3": "^7.9.2",
     "next": "16.4.6",
     "nprogress": "^0.2.0",
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "sharp": "0.35.5",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
