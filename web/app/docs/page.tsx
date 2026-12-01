@@ -10,9 +10,9 @@ export default async function Docs() {
     <main className="portal">
       <SiteHeader signedIn={await serverSignedIn()} />
       {/* w-full keeps the article inside narrow screens; long code breaks and the example scrolls. */}
-      <article className="mx-auto my-12 w-full max-w-[760px] leading-[1.8] [&_code]:[overflow-wrap:anywhere]">
-        <h1>Your data, connected</h1>
-        <p>
+      <article className="page-content mx-auto max-w-[760px] leading-[1.8] [&_code]:[overflow-wrap:anywhere]">
+        <h1 className="page-title">Your data, connected</h1>
+        <p className="page-intro">
           Give an app or agent read access to your own time history. Approve its requested
           permissions in your browser, and disconnect it at any time in{" "}
           <a href="/connections">Connections</a>.

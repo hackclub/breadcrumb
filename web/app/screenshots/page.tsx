@@ -13,11 +13,9 @@ export default async function ScreenshotsPage() {
   return (
     <main className="portal">
       <SiteHeader signedIn={signedIn} />
-      <div className="mt-14 mb-8 max-w-[560px] max-sm:mt-9">
-        <h1 className="m-0 text-[40px] leading-[1.05] font-semibold tracking-[-0.03em] max-sm:text-[28px]">
-          Screenshots
-        </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-secondary">
+      <div className="page-header page-heading max-w-[560px]">
+        <h1 className="page-title">Screenshots</h1>
+        <p className="page-intro">
           Only screenshots from clips you chose to upload in the desktop app are here. Everything
           else stays on your computer.
         </p>

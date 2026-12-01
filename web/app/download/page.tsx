@@ -8,11 +8,9 @@ export default async function DownloadPage() {
   return (
     <main className="portal download-page">
       <SiteHeader signedIn={await serverSignedIn()} />
-      <section className="mx-auto my-[70px] w-full max-w-[620px] max-[600px]:my-10">
-        <h1 className="mb-4 text-[48px] leading-[1.04] font-semibold tracking-[-0.03em]">
-          Breadcrumb for your desktop
-        </h1>
-        <p className="text-[16px] leading-[1.6] text-secondary">
+      <section className="page-content mx-auto max-w-[620px]">
+        <h1 className="page-title">Breadcrumb for your desktop</h1>
+        <p className="page-intro">
           Your history, on your device. Record and explore your time without an account. Sign in
           whenever you want to sync.
         </p>

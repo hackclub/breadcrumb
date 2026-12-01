@@ -62,9 +62,36 @@ export async function checkAgentDetails(page: Page) {
   ).toHaveAttribute("src", "/app-icons/openai.png");
   const chart = page.getByRole("img", { name: /^Daily .* by coding agent/ });
   await expect(chart.locator("path")).toHaveCount(2);
+  const dateCenters = await chart.locator(".usage-chart-date").evaluateAll((labels) =>
+    labels.map((label) => {
+      const bounds = label.getBoundingClientRect();
+      return bounds.x + bounds.width / 2;
+    }),
+  );
+  expect(dateCenters.length).toBeGreaterThanOrEqual(2);
+  const gaps = dateCenters.slice(1).map((center, i) => center - dateCenters[i]);
+  expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThan(1);
+  const labelsAligned = await chart.evaluate((svg) => {
+    const bounds = svg.getBoundingClientRect();
+    const viewBox = (svg as SVGSVGElement).viewBox.baseVal;
+    return [...svg.querySelectorAll<SVGTextElement>(".usage-chart-date")].every((label) => {
+      const textBounds = label.getBoundingClientRect();
+      const datePosition =
+        bounds.x + (Number(label.getAttribute("x")) / viewBox.width) * bounds.width;
+      return Math.abs(textBounds.x + textBounds.width / 2 - datePosition) < 1;
+    });
+  });
+  expect(labelsAligned).toBe(true);
   await chart.focus();
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByRole("status").filter({ hasText: "Claude Code" })).toBeVisible();
+  const tooltip = page.locator(".usage-chart-tooltip");
+  await expect(tooltip).toHaveCSS("animation-name", "usage-tooltip-enter");
+  await expect(tooltip).toHaveCSS("transition-duration", "0.12s");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(tooltip).toHaveCSS("animation-name", "none");
+  await expect(tooltip).toHaveCSS("transition-duration", "0s");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   const plot = await chart.boundingBox();
   expect(plot).not.toBeNull();
   for (const fraction of [0.1, 0.9]) {
@@ -72,6 +99,7 @@ export async function checkAgentDetails(page: Page) {
     const tooltip = page.locator(".usage-chart-tooltip");
     await expect(tooltip).toBeVisible();
     const bounds = await tooltip.boundingBox();
+    expect(bounds!.width).toBeLessThanOrEqual(201); // Allow subpixel rounding during motion.
     expect(bounds!.x).toBeGreaterThanOrEqual(plot!.x);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(plot!.x + plot!.width + 1);
   }

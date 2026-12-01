@@ -34,7 +34,7 @@ export function AgentChart({
   const [muted, setMuted] = useState<Set<string>>(new Set());
   const height = 240,
     left = 52,
-    right = Math.max(left + 1, width - 12),
+    right = Math.max(left + 1, width - 28),
     bottom = 205;
   useEffect(() => {
     const node = container.current!;
@@ -71,17 +71,14 @@ export function AgentChart({
       ? value.toLocaleString(undefined, { style: "currency", currency: "USD" })
       : value.toLocaleString();
   const tickIndices = useMemo(() => {
-    const count = Math.min(width < 480 ? 3 : 6, days.length);
-    return [
-      ...new Set(
-        Array.from({ length: count }, (_, i) =>
-          Math.round((i * (days.length - 1)) / Math.max(1, count - 1)),
-        ),
-      ),
-    ];
-  }, [days.length, width]);
+    // Use whole-day intervals so labels sit under the data they describe.
+    // Reserving 64px per label keeps the same rhythm at narrow widths.
+    const capacity = Math.max(2, Math.floor((right - left) / 64) + 1);
+    const step = Math.max(1, Math.ceil(days.length / capacity));
+    return Array.from({ length: Math.ceil(days.length / step) }, (_, i) => i * step);
+  }, [days.length, right, left]);
   const current = active === null ? null : Math.min(active, days.length - 1);
-  const tooltipWidth = Math.min(224, width - 16);
+  const tooltipWidth = Math.min(200, width - 16);
   const anchor = current === null ? 0 : (x(current) ?? left);
   const tooltipLeft = Math.max(
     8,
@@ -176,7 +173,8 @@ export function AgentChart({
               key={i}
               x={x(i)}
               y={230}
-              textAnchor={i === 0 ? "start" : i === days.length - 1 ? "end" : "middle"}
+              className="usage-chart-date"
+              textAnchor="middle"
               fill="var(--muted)"
               fontSize={11}
             >
@@ -225,10 +223,16 @@ export function AgentChart({
           )}
         </svg>
         {current !== null && current >= 0 && (
-          <div className="usage-chart-tooltip" style={{ left: tooltipLeft, top: 12 }} role="status">
+          <div
+            className="usage-chart-tooltip"
+            style={{ width: tooltipWidth, transform: `translateX(${tooltipLeft}px)` }}
+            role="status"
+          >
             <header>
               <time dateTime={days[current]}>{dateLabel(days[current])}</time>
-              <strong>{format(tooltipTotal)}</strong>
+              <strong title={format(tooltipTotal)}>
+                {metric === "cost" ? format(tooltipTotal) : compact(tooltipTotal)}
+              </strong>
             </header>
             {tooltipRows.length ? (
               tooltipRows.map((s) => (
@@ -240,7 +244,11 @@ export function AgentChart({
                     />
                     {s.name}
                   </span>
-                  <span>{format(s.values[current] ?? 0)}</span>
+                  <span title={format(s.values[current] ?? 0)}>
+                    {metric === "cost"
+                      ? format(s.values[current] ?? 0)
+                      : compact(s.values[current] ?? 0)}
+                  </span>
                 </div>
               ))
             ) : (
