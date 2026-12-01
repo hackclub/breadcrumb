@@ -65,7 +65,7 @@ const empty = {
   websiteUrl: "",
 };
 // Repeated pieces of the profile pages.
-const pageHeading = "m-0 mb-[9px] text-[36px] leading-[1.1] font-semibold tracking-[-0.02em]",
+const pageHeading = "page-title",
   section = "border-t border-line py-[26px]",
   sectionHeading = "m-0 text-[15px] font-medium",
   help = "mx-0 mt-[9px] mb-0 text-[11px] leading-[1.7] text-muted",
@@ -666,7 +666,7 @@ export function ProfileSettings({
   return (
     <Shell signedIn={!unauthorized}>
       <section
-        className={`group mx-auto my-12 w-full flex-1 max-[480px]:my-8 ${editing || !profile ? "max-w-[620px]" : "max-w-[1080px]"}`}
+        className={`group mx-auto my-12 w-full flex-1 max-[620px]:my-8 ${editing || !profile ? "max-w-[620px]" : "max-w-[1080px]"}`}
       >
         {profile ? (
           <div className={card}>
@@ -909,7 +909,7 @@ export function PublicProfile({
 }) {
   return (
     <Shell signedIn={signedIn}>
-      <section className="mx-auto my-16 w-full max-w-[1080px] flex-1 max-[480px]:my-9">
+      <section className="mx-auto my-12 w-full max-w-[1080px] flex-1 max-[620px]:my-8">
         <div className={card}>
           {profile ? (
             <ProfileDetails profile={profile} stats={stats} catalog={catalog} />

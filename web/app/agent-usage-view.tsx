@@ -132,10 +132,12 @@ export function AgentUsageView({
       aria-busy={!data && !error}
     >
       {/* insights-toolbar lets the desktop's local-dashboard.css restyle the heading. */}
-      <div className="insights-toolbar usage-heading">
+      <div className={`insights-toolbar usage-heading${remote ? " page-heading" : ""}`}>
         <div>
-          <h1 className="m-0 mb-1.5 text-[26px] font-medium">Coding agents</h1>
-          <p className="muted m-0 text-[13px] text-muted">
+          <h1 className={remote ? "page-title" : "m-0 mb-1.5 text-[26px] font-medium"}>
+            Coding agents
+          </h1>
+          <p className={remote ? "page-intro" : "muted m-0 text-[13px] text-muted"}>
             {remote
               ? "Your synced coding activity, across agents and models."
               : "Your coding activity on this device, across agents and models."}

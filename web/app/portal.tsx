@@ -20,7 +20,7 @@ function returnPath() {
 }
 // Sign-in copy, including the status message on the home page's sign-in card.
 const signInText = "[&_p]:text-[13px] [&_p]:leading-[1.75] [&_p]:wrap-anywhere [&_p]:text-muted";
-const signInHeading = "m-0 mb-3 text-[36px] leading-[1.1] font-semibold tracking-[-0.02em]";
+const signInHeading = "page-title";
 export default function Portal({
   signedIn = false,
   initialDesktop = "",
@@ -194,7 +194,7 @@ export default function Portal({
       <div
         className={
           dashboardVisible
-            ? "dashboard flex-1 py-12 max-[720px]:py-8"
+            ? "dashboard page-content"
             : !signedIn && !desktop
               ? undefined
               : "mx-auto my-19 w-full max-w-[380px] flex-1 max-[720px]:my-11"

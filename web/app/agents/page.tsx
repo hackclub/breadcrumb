@@ -13,12 +13,14 @@ export default async function AgentsPage() {
       {signedIn ? (
         <AgentsDashboard />
       ) : (
-        <section style={{ margin: "48px auto", maxWidth: 760 }}>
-          <h1>Coding agents</h1>
-          <p>
+        <section className="page-content">
+          <h1 className="page-title">Coding agents</h1>
+          <p className="page-intro">
             Sign in to see your private token usage. Uploading is optional and never includes chats.
           </p>
-          <a href="/?next=/agents">Sign in</a>
+          <a className="button-link" href="/?next=/agents">
+            Sign in
+          </a>
         </section>
       )}
     </main>

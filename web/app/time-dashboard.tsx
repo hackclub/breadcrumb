@@ -67,7 +67,7 @@ function TimeRange({
   }, [open]);
   return (
     <div
-      className="relative shrink-0"
+      className="relative ml-auto shrink-0"
       ref={root}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -494,11 +494,14 @@ export function TimeDashboard({
       <span className="sr-only" role="status">
         {pending ? "Loading time dashboard…" : ""}
       </span>
-      <div className="insights-toolbar mb-[30px] flex items-center justify-between gap-5 max-[620px]:items-start max-[620px]:gap-3">
-        <div>
-          {/* The portal's h1 rule and the desktop's local-dashboard.css set the large size. */}
-          <h1 className={local ? undefined : "max-[620px]:!text-[22px]"}>Where your time went</h1>
-          <p className="muted m-0 text-[13px] text-muted">A little perspective on your days.</p>
+      <div
+        className={`insights-toolbar mb-7 flex items-center justify-between gap-5 ${local ? "max-[620px]:items-start max-[620px]:gap-3" : "max-[620px]:flex-wrap max-[620px]:gap-4"}`}
+      >
+        <div className={local ? undefined : "max-[620px]:basis-full"}>
+          <h1 className={local ? undefined : "page-title"}>Where your time went</h1>
+          <p className={local ? "muted m-0 text-[13px] text-muted" : "page-intro"}>
+            A little perspective on your days.
+          </p>
         </div>
         <TimeRange
           value={range}

@@ -47,7 +47,7 @@ Accessibility is optional on macOS. Windows does not yet provide local OCR. Linu
 
 ## Run locally
 
-Install **Bun 1.4.4**, **Go 1.26+**, **Python 3**, and **stable Rust**, plus your platform’s native build dependencies. macOS also needs a recent Xcode toolchain.
+Install **Bun 1.4.5**, **Go 1.26+**, **Python 3**, and **stable Rust**, plus your platform’s native build dependencies. macOS also needs a recent Xcode toolchain.
 
 ```sh
 bun install --frozen-lockfile

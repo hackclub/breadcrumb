@@ -252,12 +252,10 @@ export function Leaderboard() {
       ? "grid grid-cols-[26px_minmax(0,1fr)_120px] items-center gap-3.5 narrow:grid-cols-[20px_minmax(0,1fr)_80px] narrow:gap-2"
       : row;
   return (
-    <div className="pt-16 pb-12 narrow:pt-9">
-      <div className="mb-8">
-        <h1 className="mt-0 mb-3 text-[48px] leading-[1.04] font-semibold tracking-[-0.03em] narrow:text-[28px]">
-          Keep good company.
-        </h1>
-        <p className="m-0 max-w-[480px] text-[16px] text-secondary">
+    <div className="page-content">
+      <div className="page-heading">
+        <h1 className="page-title">Keep good company.</h1>
+        <p className="page-intro">
           Explore the community’s shared activity and coding-agent usage.
         </p>
       </div>

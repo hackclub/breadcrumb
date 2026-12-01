@@ -50,9 +50,21 @@
   .button-link {
     @apply mt-[15px] inline-block rounded-full bg-accent px-4 py-[9px] text-[13px] font-semibold text-accent-ink;
   }
-  /* The signed-in dashboard heading (portal.tsx wraps the dashboard in `.dashboard`). */
-  .dashboard h1 {
-    @apply m-0 mb-3 text-[36px] leading-[1.1] font-semibold tracking-[-0.02em];
+  /* Shared page hierarchy for the app and supporting pages. */
+  .page-content {
+    @apply w-full min-w-0 flex-1 py-12 max-[620px]:py-8;
+  }
+  .page-header {
+    @apply pt-12 max-[620px]:pt-8;
+  }
+  .page-heading {
+    @apply mb-7;
+  }
+  .page-title {
+    @apply m-0 mb-3 text-[36px] leading-[1.1] font-semibold tracking-[-0.02em] max-[620px]:text-[28px];
+  }
+  .page-intro {
+    @apply m-0 max-w-[65ch] text-[13px] leading-[1.6] text-muted;
   }
 }
 

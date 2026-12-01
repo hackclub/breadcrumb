@@ -13,10 +13,15 @@ export default async function ConnectionsPage() {
   return (
     <main className="portal connections-page">
       <SiteHeader signedIn={signedIn} />
-      <div className="mt-10">
-        <h1 className="text-[28px] font-medium">Connections</h1>
-        <p className="muted">Control which devices and apps can reach your data.</p>
-        <a href="/docs">API and MCP setup ↗</a>
+      <div className="page-header">
+        <h1 className="page-title">Connections</h1>
+        <p className="page-intro">Control which devices and apps can reach your data.</p>
+        <a
+          className="mt-3 inline-block text-[12px] text-muted underline underline-offset-4"
+          href="/docs"
+        >
+          API and MCP setup ↗
+        </a>
       </div>
       {signedIn ? (
         <Connections />

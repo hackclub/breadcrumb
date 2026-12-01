@@ -120,6 +120,7 @@ try {
     fullRoster = true;
     await page.getByLabel("Range", { exact: true }).selectOption("7");
     await expect(page.locator(".agent-row")).toHaveCount(5);
+    await expect(page.locator(".usage-chart-date")).toHaveCount(width >= 760 ? 8 : 4);
     expect(
       await page
         .locator(".agent-row")
@@ -154,6 +155,7 @@ try {
       const chart = page.getByRole("img", { name: /^Daily .* by coding agent/ });
       await chart.focus();
       await page.keyboard.press("ArrowLeft");
+      await expect(page.locator(".usage-chart-tooltip")).toHaveCSS("opacity", "1");
       await page
         .locator(".usage-chart")
         .screenshot({ path: `test-results/agents/chart-${theme}-${width}.png` });

@@ -33,7 +33,7 @@ async function loadUsage(range: number, timeZone: string): Promise<AgentUsage> {
 }
 export function AgentsDashboard() {
   return (
-    <div className="my-10 w-full min-w-0">
+    <div className="page-content">
       <AgentUsageView loadUsage={loadUsage} remote />
     </div>
   );

@@ -390,8 +390,7 @@ fn main() {
                 let quit = MenuItem::with_id(app, "quit", "Quit Breadcrumb", true, None::<&str>)?;
                 let menu = Menu::with_items(app, &[&show, &toggle, &quit])?;
                 let tray = TrayIconBuilder::with_id("recording-status")
-                    .icon(status_icon(false))
-                    .icon_as_template(true)
+                    .icon_templated(status_icon(false))
                     .menu(&menu)
                     .show_menu_on_left_click(false)
                     .on_tray_icon_event(|tray, event| {
@@ -475,10 +474,12 @@ fn main() {
                             let recording = state["recording"].as_bool().unwrap_or(false);
                             if let Some(tray) = handle.tray_by_id("recording-status") {
                                 if previous != Some(recording) {
-                                    let _ = tray.set_icon_with_as_template(
-                                        Some(status_icon(recording)),
-                                        !recording,
-                                    );
+                                    let icon = Some(status_icon(recording));
+                                    let _ = if recording {
+                                        tray.set_icon(icon)
+                                    } else {
+                                        tray.set_icon_templated(icon)
+                                    };
                                     previous = Some(recording);
                                 }
                                 let _ = tray.set_tooltip(Some(format!(
