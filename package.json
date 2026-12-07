@@ -19,7 +19,7 @@
     "test:agents": "bun scripts/agent-usage-e2e.ts && bun scripts/agent-usage-portal-e2e.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0"
   },
